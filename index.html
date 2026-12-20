@@ -705,6 +705,7 @@ function tipFor(p,n,list,t){
   if(left<0)return ["Objectif atteint","Vous êtes juste au-dessus de l'objectif : c'est dans la marge normale. Bravo pour la régularité !"];
   return ["Bon rythme",`Il reste ${fmt(left)} kcal et ${fmt(Math.max(0,pl))} g de protéines. Une assiette repère : la moitié en légumes, un quart en protéines, un quart en féculents.`];
 }
+const MEALMAX=1000; // un repas copieux mais raisonnable
 function mealSplit(nm,kcal){
   if(nm==1)return {din:r0(kcal)};
   if(nm==2)return {dej:r0(kcal*.5),din:r0(kcal*.5)};
@@ -761,8 +762,8 @@ function setOff(names,off){
 }
 
 const CAP={"Soupe de légumes":350,"Salade verte":100,"Tomate":200,"Ratatouille":250,"Fruits rouges":160,"Compote sans sucre ajouté":200,"Kiwi":225};
-const CATCAP={pr:300,lg:400,st:450,da:400,nu:60,ft:30,sw:40};
-const capOf=f=>f.n==="Œuf"?275:/^Pain/.test(f.n)?250:f.cat==="vg"||f.cat==="fr"?(CAP[f.n]||250):(CATCAP[f.cat]||Infinity);
+const CATCAP={pr:250,lg:300,st:300,da:400,nu:60,ft:30,sw:40};
+const capOf=f=>f.n==="Œuf"?220:/^Pain/.test(f.n)?200:f.cat==="vg"||f.cat==="fr"?(CAP[f.n]||250):(CATCAP[f.cat]||Infinity);
 function buildMeal(tpl,kcal){
   // chaque aliment est plafonné à une portion réaliste ; les calories en trop vont aux autres aliments du repas
   const fs=tpl.map(([name,share])=>({f:byName[name],share,cap:capOf(byName[name])}));
@@ -774,7 +775,7 @@ function buildMeal(tpl,kcal){
     if(!over){free.forEach(x=>x.g=left*x.share/fsh/x.f.k*100);break}
     left=kcal-fs.filter(x=>x.g!=null).reduce((a,x)=>a+x.g*x.f.k/100,0);
   }
-  return fs.map(({f,g})=>{g=g??0;const q=f.por[3]?Math.max(1,Math.round(g/f.por[2]))*f.por[2]:Math.max(5,Math.round(g/5)*5);return item(f,q)});
+  return fs.map(({f,g,cap})=>{g=g??0;const u=f.por[2],q=f.por[3]?Math.max(1,Math.min(Math.round(g/u),Math.floor(cap/u)||1))*u:Math.max(5,Math.min(Math.round(g/5)*5,Math.floor(cap/5)*5));return item(f,q)});
 }
 const qty=(f,k)=>(k===1?"1 "+f.por[0]:k+" "+f.por[1]);
 function units(name,g){const f=byName[name];if(!f)return "";const k=g/f.por[2];if(k<.75||(k>12&&f.por[2]>=5))return "";const r=Math.round(k);if(Math.abs(k-r)/k>.15)return "";return "≈ "+qty(f,r)}
@@ -796,8 +797,12 @@ function generate(p){
       if(nm==4)day.col=pick(T0.col,d,s3,split.col);
     }else{
       // moins de repas : chaque repas = plat + dessert (85 % / 15 %), pour garder des portions raisonnables
-      const big=(i,seed,kc)=>{const one=nm==1,a=pick(T0.main,i,seed,kc*(one?.7:.85)),b=pick(T0.col,i,s3,kc*.15),c=one?pick(T0.col,i+1,s3,kc*.15):null;
-        return {o:a.o.map((x,j)=>{let r=x.concat(b.o[j%b.o.length]);if(c){const used=new Set(r.map(q=>q.name));r=r.concat(c.o[(j+1)%c.o.length].filter(q=>!used.has(q.name)))}return r}),s:0}};
+      // moins de repas : un plat de taille raisonnable + un seul dessert simple (1 fruit ou 1 laitage)
+      const DES=["Pomme","Orange","Banane","Kiwi","Yaourt nature","Skyr nature","Compote sans sucre ajouté","Fruits rouges"].filter(x=>!OFF.has(x));
+      const big=(i,seed,kc)=>{kc=Math.min(kc,MEALMAX);
+        const a=pick(T0.main,i,seed,kc);
+        return {o:a.o.map((x,j)=>{const used=new Set(x.map(q=>q.name)),dn=DES.filter(q=>!used.has(q))[(i+j)%Math.max(1,DES.length)];
+          if(!dn)return x;const f=byName[dn],dz=item(f,f.por[2]),main=buildMeal(x.map(q=>[q.name,q.kcal]),kc-dz.kcal);return main.concat([dz])}),s:0}};
       if(nm==2)day.dej=big(d*2,s2,split.dej);
       day.din=big(d*2+1,s2+3,split.din);
     }
@@ -926,7 +931,7 @@ function renderPlan(p){
   $("plan").innerHTML=`<div class="chips" role="tablist">${plan.days.map((_,i)=>{const d=parse(addD(plan.start,i));return `<button data-pday="${i}" class="${i===pd?"on":""}" role="tab" aria-selected="${i===pd}">${d.toLocaleDateString("fr-FR",{weekday:"short"})} ${d.getDate()}</button>`}).join("")}</div>
   <div class="row" style="margin:14px 0 4px"><h3>${esc(STYLES[plan.style]||"")} · ${parse(dt).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</h3><b>${fmt(tot.k)} kcal</b></div>
   <p class="note" style="margin:0 0 6px">P ${fmt(tot.p)} g · G ${fmt(tot.c)} g · L ${fmt(tot.f)} g</p>
-  ${plan.nm<=2?`<div class="warn">${plan.nm==1?"Un seul repas par jour":"Deux repas par jour"} : chaque repas est copieux (plat + dessert). Ce rythme peut convenir à certaines personnes, mais il est difficile d'y caser assez de protéines. Il est déconseillé en prise de masse, pendant la grossesse, en cas de diabète traité ou d'antécédents de troubles alimentaires : demandez conseil à un médecin.</div>`:""}${plan.style==="halal"||plan.halal?`<p class="tipbox" style="margin:8px 0 4px">Menus sans porc. Pour la viande (poulet, dinde, bœuf), choisissez des produits certifiés halal ; le poisson, les œufs, les laitages et les produits végétaux conviennent tels quels.</p>`:""}
+  ${plan.nm<=2?`<div class="warn">${plan.nm==1?"Un seul repas par jour":"Deux repas par jour"} : chaque repas est un plat et un dessert simple, sans dépasser environ ${fmt(MEALMAX)} kcal pour rester digeste.${tot.k<n.kcal*.9?` Ce menu apporte donc environ ${fmt(tot.k)} kcal sur vos ${fmt(n.kcal)} kcal. Pour atteindre votre objectif, choisissez 3 ou 4 repas, surtout si vous voulez maintenir ou prendre du poids.`:""} Il est aussi plus difficile d'avoir assez de protéines avec peu de repas. Il est déconseillé en prise de masse, pendant la grossesse, en cas de diabète traité ou d'antécédents de troubles alimentaires : demandez conseil à un médecin.</div>`:""}${plan.style==="halal"||plan.halal?`<p class="tipbox" style="margin:8px 0 4px">Menus sans porc. Pour la viande (poulet, dinde, bœuf), choisissez des produits certifiés halal ; le poisson, les œufs, les laitages et les produits végétaux conviennent tels quels.</p>`:""}
   <p class="tipbox" style="margin:8px 0 4px">Pas envie de ce qui est proposé ? Chaque repas a jusqu'à 3 propositions : touchez celle qui vous plaît. Les calories restent les mêmes.</p>
   ${MEALS.filter(m=>day[m.id]).map(m=>{const v=MO(day,m.id),cur=SEL(day,m.id);return `<div class="pm"><div class="mh"><span class="dot" style="background:${m.col}"></span><h3>${m.n}</h3><small>${fmt(sum(cur).k)} kcal</small><button data-copy="${m.id}">Noter</button></div>
   ${v.o.length>1?`<div class="opts" role="tablist">${v.o.map((it,i)=>`<button data-opt="${m.id}:${i}" class="${i===(v.s||0)?"on":""}" role="tab" aria-selected="${i===(v.s||0)}"><b>${i+1}</b>${esc(it.slice(0,2).map(x=>shortN(x.name)).join(", "))}</button>`).join("")}</div>`:""}
