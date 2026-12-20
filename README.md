@@ -4,7 +4,7 @@ Application web mobile de nutrition et de sport (interface en français).
 
 - **Jour** : journal des repas (petit-déjeuner, déjeuner, dîner, collation) avec les calories et les macronutriments.
 - **Programme** : prise de masse, prise de poids, sèche, perte de poids, rééquilibrage, calculés selon le poids, la taille, l'âge et l'activité (formule de Mifflin-St Jeor).
-- **Menus** : menus sur 7 jours, de 1 à 4 repas par jour, 3 propositions par repas, option halal (sans porc ni alcool), en tenant compte des aliments en stock.
+- **Menus** : menus sur 7 jours, de 1 à 4 repas par jour, 3 propositions par repas, style halal (sans porc), en tenant compte des aliments en stock.
 - **Sport** : séances de running, poids du corps et salle de sport, illustrées, avec échauffement et étirements.
 - **Suivi** : courbe du poids, tour de taille, calendrier de régularité et bilan de la semaine.
 

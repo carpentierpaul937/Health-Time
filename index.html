@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assiette calories</title>
-<meta name="claude:search" content="Application mobile de suivi des calories par repas : petit-déjeuner, déjeuner, dîner et collation. Elle calcule les besoins caloriques de chaque personne selon son poids, sa taille, son âge et son activité, propose des programmes (prise de masse, prise de poids, sèche, perte de poids, rééquilibrage) et génère des menus sur 7 jours. Séances de sport prêtes et illustrées avec échauffement et étirements (running, poids du corps, salle), conseils sur les bienfaits du sport et les douches froides ou chaudes, 3 propositions par repas, option halal sans porc, de 1 à 4 repas par jour, gestion des aliments en stock pour les menus, suivi du poids avec tendance et calendrier de régularité. Explications pas à pas, couleurs pêche et corail. Compteur de calories, journal alimentaire, coach nutrition.">
+<meta name="claude:search" content="Application mobile de suivi des calories par repas : petit-déjeuner, déjeuner, dîner et collation. Elle calcule les besoins caloriques de chaque personne selon son poids, sa taille, son âge et son activité, propose des programmes (prise de masse, prise de poids, sèche, perte de poids, rééquilibrage) et génère des menus sur 7 jours. Séances de sport prêtes et illustrées avec échauffement et étirements (running, poids du corps, salle), conseils sur les bienfaits du sport et les douches froides ou chaudes, 3 propositions par repas, style halal sans porc, de 1 à 4 repas par jour, gestion des aliments en stock pour les menus, suivi du poids avec tendance et calendrier de régularité. Explications pas à pas, couleurs pêche et corail. Compteur de calories, journal alimentaire, coach nutrition.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7a59">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -180,8 +180,6 @@ details[open]>.psum::after{transform:rotate(-90deg)}
 .opts button{flex:none;min-height:38px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line);font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opts button.on{background:var(--tom2);border-color:var(--tom);font-weight:600}
 .opts b{font-family:Sora,sans-serif;margin-right:4px}
-.tgl{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;margin-top:12px;cursor:pointer}
-.tgl input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--tom);flex:none}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -260,6 +258,7 @@ details[open]>.psum::after{transform:rotate(-90deg)}
           <option value="veg">Végétarien</option>
           <option value="lowc">Pauvre en glucides</option>
           <option value="med">Méditerranéen</option>
+          <option value="halal">Halal (sans porc)</option>
         </select>
       </label>
       <label>Repas par jour
@@ -271,7 +270,6 @@ details[open]>.psum::after{transform:rotate(-90deg)}
         </select>
       </label>
     </div>
-    <label class="tgl"><input type="checkbox" id="rghalal"><span><b>Halal</b> : sans porc ni alcool</span></label>
     <div class="acts"><button class="pri" id="rggen">Générer les menus</button></div>
   </div>
   <div class="card">
@@ -715,7 +713,7 @@ function mealSplit(nm,kcal){
 const CATN={st:"Féculents",lg:"Légumineuses",pr:"Viandes, poissons, œufs, tofu",da:"Produits laitiers",vg:"Légumes",fr:"Fruits",nu:"Oléagineux",ft:"Matières grasses",sw:"Sucré"};
 const MEAT=new Set(FOOD.filter(f=>f.cat==="pr"&&!/Œuf|Tofu|Tempeh/.test(f.n)).map(f=>f.n));
 const FALL={pr:["lg","da"],lg:["pr"],da:["pr"],st:["lg"],nu:["ft"],ft:["nu"],sw:["fr"],fr:[],vg:[]};
-const PORK=new Set(["Jambon blanc","Quiche lorraine","Sandwich jambon-beurre"]),ALC=new Set(["Vin rouge","Bière"]);
+const PORK=new Set(["Jambon blanc","Quiche lorraine","Sandwich jambon-beurre"]);
 const offSet=()=>new Set((ST.docs.pantry&&ST.docs.pantry.off)||[]);
 function adapt(tpl,style,OFF){
   let miss=0,subs=0;const used=new Set(tpl.map(x=>x[0])),out=[];
@@ -783,9 +781,9 @@ function units(name,g){const f=byName[name];if(!f)return "";const k=g/f.por[2];i
 function item(f,g){return {name:f.n,grams:g,kcal:r0(f.k*g/100),p:+(f.p*g/100).toFixed(1),c:+(f.c*g/100).toFixed(1),f:+(f.f*g/100).toFixed(1)}}
 
 function generate(p){
-  const n=needs(p),style=$("rgstyle").value,nm=Number($("rgmeals").value),T0=T[style],split=mealSplit(nm,n.kcal);
+  const n=needs(p),style=$("rgstyle").value,nm=Number($("rgmeals").value),T0=T[style==="halal"?"std":style],split=mealSplit(nm,n.kcal);
   const OFF=offSet();let subs=0,miss=0;
-  const halal=!!p.halal;if(halal)[...PORK,...ALC].forEach(x=>OFF.add(x));
+  if(style==="halal")PORK.forEach(x=>OFF.add(x));
   const pick=(arr,i,seed,kc)=>{const r=chooseN(arr,(i+seed)%arr.length,style,OFF,3);subs+=r[0].subs;miss+=r[0].miss;return {o:r.map(a=>buildMeal(a.tpl,kc)),s:0}};
   const s1=Math.floor(Math.random()*7),s2=Math.floor(Math.random()*7),s3=Math.floor(Math.random()*5);
   const days=[];
@@ -805,7 +803,7 @@ function generate(p){
     }
     days.push(day);
   }
-  put("plan-"+p.id,{kind:"plan",pid:p.id,style,nm,kcal:n.kcal,start:ymd(new Date()),days,subs,miss,halal,at:Date.now()});
+  put("plan-"+p.id,{kind:"plan",pid:p.id,style,nm,kcal:n.kcal,start:ymd(new Date()),days,subs,miss,at:Date.now()});
   S.pday=0;toast(subs?`Menus générés · ${subs} remplacement${subs>1?"s":""} selon votre stock`:"Menus générés");
 }
 
@@ -912,25 +910,23 @@ function renderSport(p){
   $("sphist").innerHTML=W.slice(0,8).map(w=>{const x=SES.find(q=>q.id===w.sid);return `<li class="it"><span>${esc(x?x.n:"Séance")} <em>${parse(w.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</em></span><em>${fmt(w.min)} min · ${fmt(w.kcal)} kcal</em><button data-sdel="${esc(w.id)}" aria-label="Supprimer la séance">×</button></li>`}).join("")||`<p class="empty">Aucune séance enregistrée. Choisissez-en une ci-dessus et appuyez sur « J'ai fait cette séance ».</p>`;
 }
 
-const STYLES={std:"Équilibré",veg:"Végétarien",lowc:"Pauvre en glucides",med:"Méditerranéen"};
+const STYLES={std:"Équilibré",veg:"Végétarien",lowc:"Pauvre en glucides",med:"Méditerranéen",halal:"Halal (sans porc)"};
 function renderPlan(p){
   renderPantry();
   if(!p)return;
   const n=needs(p),plan=ST.docs["plan-"+p.id];
   const pgm=progOf(p);
-  if(document.activeElement!==$("rghalal"))$("rghalal").checked=!!p.halal;
   $("rgsum").textContent=`${pgm?"Programme "+pgm.n+". ":""}Objectif de ${p.name} : ${fmt(n.kcal)} kcal par jour, dont ${fmt(n.prot)} g de protéines, ${fmt(n.carb)} g de glucides et ${fmt(n.fat)} g de lipides.`;
   if(!plan){$("plan").innerHTML=`<p class="empty">Aucun régime pour l'instant : choisissez un style et appuyez sur « Générer le régime ».</p>`;return}
   if(document.activeElement!==$("rgstyle"))$("rgstyle").value=plan.style;
   if(document.activeElement!==$("rgmeals"))$("rgmeals").value=String(plan.nm);
-  const hw=!!p.halal!==!!plan.halal?`<div class="warn">${p.halal?"L'option halal est activée, mais ces menus ont été créés sans elle : ils peuvent contenir du porc.":"L'option halal est désactivée, mais ces menus ont été créés avec elle."} Générez-les à nouveau.</div>`:"";
   const pd=Math.min(S.pday||0,6),day=plan.days[pd],dt=addD(plan.start,pd);
   const tot=sum(MEALS.flatMap(m=>SEL(day,m.id)));
   const old=plan.kcal!==n.kcal?`<div class="warn">Ces menus ont été calculés pour ${fmt(plan.kcal)} kcal ; l'objectif est maintenant de ${fmt(n.kcal)} kcal. Générez-les à nouveau pour les ajuster.</div>`:"";
   $("plan").innerHTML=`<div class="chips" role="tablist">${plan.days.map((_,i)=>{const d=parse(addD(plan.start,i));return `<button data-pday="${i}" class="${i===pd?"on":""}" role="tab" aria-selected="${i===pd}">${d.toLocaleDateString("fr-FR",{weekday:"short"})} ${d.getDate()}</button>`}).join("")}</div>
-  <div class="row" style="margin:14px 0 4px"><h3>${esc(STYLES[plan.style]||"")}${plan.halal?" · Halal":""} · ${parse(dt).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</h3><b>${fmt(tot.k)} kcal</b></div>
+  <div class="row" style="margin:14px 0 4px"><h3>${esc(STYLES[plan.style]||"")} · ${parse(dt).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</h3><b>${fmt(tot.k)} kcal</b></div>
   <p class="note" style="margin:0 0 6px">P ${fmt(tot.p)} g · G ${fmt(tot.c)} g · L ${fmt(tot.f)} g</p>
-  ${plan.nm<=2?`<div class="warn">${plan.nm==1?"Un seul repas par jour":"Deux repas par jour"} : chaque repas est copieux (plat + dessert). Ce rythme peut convenir à certaines personnes, mais il est difficile d'y caser assez de protéines. Il est déconseillé en prise de masse, pendant la grossesse, en cas de diabète traité ou d'antécédents de troubles alimentaires : demandez conseil à un médecin.</div>`:""}${hw}${plan.halal?`<p class="tipbox" style="margin:8px 0 4px">Menus sans porc ni alcool. Pour la viande (poulet, dinde, bœuf), choisissez des produits certifiés halal ; le poisson, les œufs, les laitages et les produits végétaux conviennent tels quels.</p>`:""}
+  ${plan.nm<=2?`<div class="warn">${plan.nm==1?"Un seul repas par jour":"Deux repas par jour"} : chaque repas est copieux (plat + dessert). Ce rythme peut convenir à certaines personnes, mais il est difficile d'y caser assez de protéines. Il est déconseillé en prise de masse, pendant la grossesse, en cas de diabète traité ou d'antécédents de troubles alimentaires : demandez conseil à un médecin.</div>`:""}${plan.style==="halal"||plan.halal?`<p class="tipbox" style="margin:8px 0 4px">Menus sans porc. Pour la viande (poulet, dinde, bœuf), choisissez des produits certifiés halal ; le poisson, les œufs, les laitages et les produits végétaux conviennent tels quels.</p>`:""}
   <p class="tipbox" style="margin:8px 0 4px">Pas envie de ce qui est proposé ? Chaque repas a jusqu'à 3 propositions : touchez celle qui vous plaît. Les calories restent les mêmes.</p>
   ${MEALS.filter(m=>day[m.id]).map(m=>{const v=MO(day,m.id),cur=SEL(day,m.id);return `<div class="pm"><div class="mh"><span class="dot" style="background:${m.col}"></span><h3>${m.n}</h3><small>${fmt(sum(cur).k)} kcal</small><button data-copy="${m.id}">Noter</button></div>
   ${v.o.length>1?`<div class="opts" role="tablist">${v.o.map((it,i)=>`<button data-opt="${m.id}:${i}" class="${i===(v.s||0)?"on":""}" role="tab" aria-selected="${i===(v.s||0)}"><b>${i+1}</b>${esc(it.slice(0,2).map(x=>shortN(x.name)).join(", "))}</button>`).join("")}</div>`:""}
@@ -1061,7 +1057,7 @@ function openAdd(meal){
 function list(q){
   const nq=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const r=FOOD.filter(f=>f.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(nq)).slice(0,40);
-  $("res").innerHTML=r.length?r.map(f=>`<button type="button" data-f="${f.id}" class="${S.sel===f.id?"on":""}"><span>${esc(f.n)}</span><em>${f.k} kcal / 100 g${cur()&&cur().halal&&(PORK.has(f.n)||ALC.has(f.n))?(PORK.has(f.n)?" · contient du porc":" · alcool"):""}</em></button>`).join(""):`<p class="empty" style="padding:10px">Aucun résultat : utilisez la saisie libre ci-dessous.</p>`;
+  $("res").innerHTML=r.length?r.map(f=>`<button type="button" data-f="${f.id}" class="${S.sel===f.id?"on":""}"><span>${esc(f.n)}</span><em>${f.k} kcal / 100 g${PORK.has(f.n)?" · contient du porc":""}</em></button>`).join(""):`<p class="empty" style="padding:10px">Aucun résultat : utilisez la saisie libre ci-dessous.</p>`;
   upd();
 }
 function pickFood(id){
@@ -1118,7 +1114,6 @@ $("v-prog").addEventListener("click",e=>{
   if(e.target.closest("#pgstop")){const o={...ST.docs[p.id]};delete o.prog;delete o.progStart;delete o.progW;put(p.id,o);toast("Programme arrêté");return}
   if(e.target.closest("#pgmenu")){const x=progOf(p);$("rgstyle").value=x.style;$("rgmeals").value=x.meals;generate(cur());go("regime")}
 });
-$("rghalal").addEventListener("change",e=>{const p=cur();if(!p)return;put(p.id,{...ST.docs[p.id],halal:e.target.checked});toast(e.target.checked?"Option halal activée : générez les menus":"Option halal désactivée")});
 $("rggen").onclick=()=>{const p=cur();if(p)generate(p)};
 $("plan").addEventListener("click",e=>{
   const pd=e.target.closest("[data-pday]");if(pd){S.pday=+pd.dataset.pday;render();return}
