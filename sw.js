@@ -1,6 +1,6 @@
 /* Service worker : l'application fonctionne hors connexion.
    Pensez à changer VERSION à chaque mise à jour des fichiers. */
-const VERSION = "ht-v1";
+const VERSION = "ht-v3";
 const SHELL = ["./", "index.html", "fig.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
