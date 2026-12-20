@@ -12,8 +12,20 @@ Application web mobile de nutrition et de sport (interface en français).
 
 - `index.html` : l'application (HTML, CSS et JavaScript, sans étape de compilation).
 - `fig.js` : les dessins des exercices, générés en SVG.
+- `manifest.webmanifest`, `sw.js` et les icônes `*.png` : ce qui rend l'application installable et utilisable hors connexion.
 
-## Lancer
+## Installer sur un téléphone
+
+L'application est en ligne sur GitHub Pages : https://carpentierpaul937.github.io/Health-Time/
+
+- **iPhone** : ouvrez le lien dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».
+- **Android** : ouvrez le lien dans Chrome, menu ⋮, puis « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+
+Elle s'ouvre alors en plein écran et fonctionne hors connexion. Les données restent dans le téléphone.
+
+Pour publier une mise à jour, changez `VERSION` dans `sw.js`.
+
+## Lancer en local
 
 Ouvrez `index.html` dans un navigateur. Hors de claude.ai, les données sont enregistrées dans le navigateur (localStorage).
 
