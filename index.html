@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assiette calories</title>
+<meta name="claude:search" content="Application mobile de suivi des calories par repas : petit-déjeuner, déjeuner, dîner et collation. Elle calcule les besoins caloriques de chaque personne selon son poids, sa taille, son âge et son activité, propose des programmes (prise de masse, prise de poids, sèche, perte de poids, rééquilibrage) et génère des menus sur 7 jours. Séances de sport prêtes et illustrées avec échauffement et étirements (running, poids du corps, salle), conseils sur les bienfaits du sport et les douches froides ou chaudes, 3 propositions par repas, gestion des aliments en stock pour les menus, suivi du poids avec tendance et calendrier de régularité. Explications pas à pas, couleurs pêche et corail. Compteur de calories, journal alimentaire, coach nutrition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf9,#1e1b22);--card:light-dark(#ffffff,#2a2630);--ink:light-dark(#2e2a33,#f7f2fa);--mute:light-dark(#6e6777,#bfb6c9);
+--tom:#ff7a59;--tom2:light-dark(#ffede6,#45302c);--sun:#ffc94d;--leaf:#36b37e;--line:light-dark(#f2ece7,#3b3542);
+--hd1:light-dark(#ffe1d3,#3b2c30);--hd2:light-dark(#fff1c2,#33302a);--hb:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));
+--tipbg:light-dark(#eaf8f1,#203229);--learn:light-dark(#f3efff,#2c2838);
+--m1:#ffc94d;--m2:#ff7a59;--m3:#a98bf0;--m4:#4cc7a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,6vw,36px);font-weight:800}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--tom2);color:var(--ink);font-weight:600}
+button.pri{background:var(--tom);color:#2a1510}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.app{max-width:720px;margin:0 auto;min-height:100%;padding-bottom:96px}
+header{background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--ink);padding:16px max(16px,4vw) 70px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{flex:1}
+#who{width:auto;max-width:60%;background:var(--hb);border:0;font-weight:600}
+.day{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+.day button{background:var(--hb);min-width:44px;padding:0}
+.day b{font-family:Sora,sans-serif;font-size:18px;text-align:center}
+main{padding:0 max(16px,4vw);margin-top:-56px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(60,20,0,.08);margin-bottom:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:460px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ring{position:relative;width:100%;max-width:240px;margin:0 auto;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font-family:Sora,sans-serif;font-size:clamp(30px,8vw,42px);line-height:1}
+.ring .c span{color:var(--mute);font-size:14px}
+.macros{display:grid;gap:12px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row b{font-weight:600}
+.meal{border-top:1px solid var(--line);padding:14px 0}
+.meal:first-child{border-top:0;padding-top:0}
+.mh{display:flex;align-items:center;gap:10px}
+.mh .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.mh h3{flex:1}
+.mh small{color:var(--mute);font-size:14px}
+.mh button{min-height:40px;padding:0 12px}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li.it{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}
+li.it span{flex:1}
+li.it em{font-style:normal;color:var(--mute);font-size:14px}
+li.it button{min-height:36px;min-width:36px;padding:0;background:transparent;color:var(--mute);font-size:20px}
+.empty{color:var(--mute);font-size:14px;margin:6px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{display:flex;max-width:720px;width:100%}
+nav button{flex:1;background:transparent;color:var(--mute);display:grid;place-items:center;gap:2px;font-size:12px;padding:4px 0;min-height:52px;font-weight:600}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--tom)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.big div{background:var(--tom2);border-radius:16px;padding:12px 6px}
+.big b{display:block;font-family:Sora,sans-serif;font-size:clamp(20px,5vw,26px)}
+.big span{font-size:13px;color:var(--mute)}
+.big .hl{background:var(--tom);color:#2a1510}.big .hl span{color:#2a1510}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.warn{background:light-dark(#fff1c9,#3e3214);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.chips button{flex:none;scroll-snap-align:start;background:var(--card);border:1px solid var(--line)}
+.chips button.on{background:var(--tom);color:#2a1510;border-color:var(--tom)}
+.pm{border-top:1px solid var(--line);padding:12px 0}
+.pm .mh{margin-bottom:4px}
+dialog{border:0;border-radius:24px 24px 0 0;padding:0;width:100%;max-width:720px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:88vh}
+dialog::backdrop{background:rgba(30,10,0,.45)}
+.sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.sh{display:flex;align-items:center;gap:8px}.sh h2{flex:1}
+.res{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:14px}
+.res button{display:flex;width:100%;justify-content:space-between;border-radius:0;background:transparent;font-weight:500;border-bottom:1px solid var(--line);text-align:left;gap:8px}
+.res button.on{background:var(--tom2)}
+.res em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+.prev{font-family:Sora,sans-serif;font-size:20px}
+#wchart{width:100%;height:180px;display:block}
+.wk{display:grid;gap:6px}
+.wk .r{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.wk .bar{height:14px}
+.wk .r em{font-style:normal;text-align:right;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.sync{font-size:13px;color:var(--mute);margin-top:4px}
+.tip{background:var(--tipbg);box-shadow:none}
+.tip h3{margin-bottom:6px}.tip p{margin:0}
+.tipbox{background:var(--tipbg);border-radius:14px;padding:10px 12px;font-size:14px;margin:0}
+.mx{font-size:13px;color:var(--mute);margin-top:2px}
+.learn details{border-top:1px solid var(--line);padding:4px 0}
+.learn details:first-child{border-top:0}
+.learn summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.learn p,.learn ul{margin:0 0 10px;font-size:15px}
+.learn ul{list-style:disc;padding-left:20px}
+.steps{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;font-size:15px;counter-increment:s}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--learn);display:grid;place-items:center;font-weight:700;font-family:Sora,sans-serif}
+.pg{border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;display:grid;gap:8px}
+.pg.on{border:2px solid var(--tom);background:var(--tom2)}
+.pg .row{align-items:center}
+.pg p{margin:0;font-size:15px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--learn)}
+.rules{margin:4px 0 0;padding-left:20px;font-size:15px;list-style:disc}
+.rules li{margin:4px 0}
+.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.ph div{background:var(--learn);border-radius:14px;padding:10px;font-size:14px}
+.ph b{display:block;font-family:Sora,sans-serif;font-size:15px;margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpis div{display:grid}
+.kpis b{font-family:Sora,sans-serif;font-size:clamp(22px,6vw,32px);line-height:1.1}
+.kpis span{font-size:13px;color:var(--mute)}
+#wchart{height:210px;margin-top:4px}
+.wform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;margin-top:12px}
+.wform button{grid-column:1/-1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.cal span{font-size:13px;color:var(--mute);text-align:center}
+.cal div{aspect-ratio:1;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;position:relative;max-height:56px}
+.cal .ok{background:var(--leaf);color:#0d2a1d}.cal .lo{background:var(--sun);color:#3a2a00}.cal .hi{background:var(--tom);color:#2a1510}
+.cal .fu{opacity:.35}.cal .td{outline:2px solid var(--ink);outline-offset:1px}
+.cal .sp::after{content:"";position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{background:transparent;font-size:14px;padding:0 6px}
+.seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.exl{margin:8px 0 0;padding:0;list-style:none;counter-reset:e;display:grid;gap:8px}
+.exl li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:15px;counter-increment:e}
+.exl li::before{content:counter(e);width:26px;height:26px;border-radius:50%;background:var(--learn);display:grid;place-items:center;font-size:13px;font-weight:700}
+.exl small{display:block;color:var(--mute);font-size:13px}
+.pg details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--tom)}
+.done{font-weight:600;color:var(--leaf)}
+.psum{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;list-style:none}
+.psum::-webkit-details-marker{display:none}
+.psum h2{flex:1}
+.psum::after{content:"›";font-size:26px;transform:rotate(90deg);transition:transform .2s}
+details[open]>.psum::after{transform:rotate(-90deg)}
+.pgr{border-top:1px solid var(--line);padding:10px 0}
+.pgr .row{align-items:center}
+.pgr .row button{min-height:36px;padding:0 10px;font-size:14px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pc{display:inline-flex;flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;font-size:14px;color:var(--ink);cursor:pointer;min-height:38px}
+.pc input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--leaf)}
+.pc.off{color:var(--mute);text-decoration:line-through;background:var(--line)}
+.fig{width:96px;flex:none;background:var(--learn);border-radius:12px;display:block}
+.fig line{stroke-linecap:round}.fg1{stroke:var(--ink);fill:var(--ink)}.fg0{stroke:var(--tom);fill:var(--tom);opacity:.4}
+.gr{stroke:var(--mute);stroke-width:1.2;opacity:.4}.pp{fill:var(--mute);opacity:.45}.pl{stroke:var(--mute);stroke-width:2;fill:none;opacity:.8}
+.pk{stroke:var(--mute);stroke-width:3;opacity:.8}.pw{fill:var(--mute)}.pf{fill:var(--mute);opacity:.2}.fa{stroke:var(--tom);stroke-width:2;fill:none}
+.exr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;font-size:15px}
+.exr.nf{grid-template-columns:minmax(0,1fr);padding-left:108px}
+@media(max-width:380px){.exr.nf{padding-left:0}}
+.exr small{display:block;color:var(--mute);font-size:13px}
+.blk{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.blk h4{margin:0 0 2px;font-family:Sora,sans-serif;font-size:15px}
+.blk>p{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.opts{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px}
+.opts button{flex:none;min-height:38px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line);font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opts button.on{background:var(--tom2);border-color:var(--tom);font-weight:600}
+.opts b{font-family:Sora,sans-serif;margin-right:4px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <h1>Assiette</h1>
+    <select id="who" aria-label="Personne suivie"></select>
+  </div>
+  <div class="day" id="dayrow">
+    <button id="dprev" aria-label="Jour précédent">‹</button>
+    <b id="dlabel">Aujourd'hui</b>
+    <button id="dnext" aria-label="Jour suivant">›</button>
+  </div>
+  <div class="sync" id="sync">Chargement…</div>
+</header>
+
+<main>
+<!-- JOUR -->
+<section id="v-jour">
+  <div class="card hero">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" id="ringsvg" aria-hidden="true"></svg>
+      <div class="c"><b id="rleft">0</b><span id="rsub">kcal restantes</span></div>
+    </div>
+    <div class="macros" id="macros"></div>
+  </div>
+  <div class="card tip" id="tip"></div>
+  <div class="card" id="meals"></div>
+</section>
+
+<!-- PROGRAMME -->
+<section id="v-prog" hidden>
+  <div class="card" id="progcur"></div>
+  <div class="card">
+    <h2>Choisir un programme</h2>
+    <p class="note" id="progwho"></p>
+    <div id="proglist"></div>
+  </div>
+  <div class="card learn">
+    <h2 style="margin-bottom:8px">Les bases, en 2 minutes</h2>
+    <details><summary>Qu'est-ce qu'une calorie ?</summary>
+      <p>C'est une unité d'énergie. Votre corps en brûle en permanence, même au repos, pour respirer, faire battre le cœur ou garder sa température. Les aliments en apportent :</p>
+      <ul><li>1 g de protéines = 4 kcal</li><li>1 g de glucides = 4 kcal</li><li>1 g de lipides (graisses) = 9 kcal</li><li>1 g d'alcool = 7 kcal</li></ul></details>
+    <details><summary>Pourquoi on grossit ou on maigrit</summary>
+      <p>C'est la balance énergétique. Si vous mangez plus que vous ne dépensez, le surplus est stocké et le poids monte. Si vous mangez moins, le corps puise dans ses réserves et le poids baisse.</p>
+      <p>Repère : environ 7 700 kcal de déficit cumulé correspondent à 1 kg de graisse. Un déficit de 500 kcal par jour donne donc environ 0,5 kg par semaine.</p></details>
+    <details><summary>Les 3 macronutriments</summary>
+      <ul><li><b>Protéines</b> : elles construisent et réparent les muscles, et rassasient le plus. Viande, poisson, œufs, laitages, légumineuses, tofu.</li>
+      <li><b>Glucides</b> : le carburant principal, surtout pour le sport et le cerveau. Féculents, fruits, légumineuses.</li>
+      <li><b>Lipides</b> : indispensables aux hormones et aux vitamines A, D, E, K. Huiles, oléagineux, poissons gras, avocat. Très caloriques : on les dose.</li></ul></details>
+    <details><summary>Prise de masse : du muscle ou du gras ?</summary>
+      <p>Le muscle ne se construit qu'avec deux ingrédients : un entraînement de musculation régulier et assez de protéines. Un surplus modéré (environ 10 %) suffit : au-delà, le corps stocke surtout de la graisse.</p>
+      <p>Un débutant peut espérer gagner environ 0,5 à 1 kg de muscle par mois, pas plus.</p></details>
+    <details><summary>Pourquoi ne pas maigrir trop vite</summary>
+      <p>Un déficit trop fort fait perdre du muscle, fatigue, donne faim et favorise la reprise de poids. Visez 0,5 à 1 % de votre poids par semaine au maximum.</p>
+      <p>Le poids varie aussi de 1 à 2 kg d'un jour à l'autre (eau, sel, digestion) : regardez la tendance sur deux à trois semaines, pas un seul chiffre.</p></details>
+    <details><summary>Bien lire une étiquette</summary>
+      <p>Regardez les valeurs « pour 100 g » pour comparer deux produits, puis la portion réellement mangée. Vérifiez les sucres, les graisses saturées et le sel. Une liste d'ingrédients courte est souvent bon signe.</p></details>
+    <details><summary>Sommeil, eau et mouvement</summary>
+      <p>Dormir 7 à 9 heures aide à contrôler la faim et à récupérer. Buvez environ 1,5 à 2 litres d'eau par jour. Marcher 7 000 à 10 000 pas augmente nettement la dépense, sans fatigue.</p></details>
+  </div>
+</section>
+
+<!-- REGIME -->
+<section id="v-regime" hidden>
+  <div class="card">
+    <h2>Menus sur 7 jours</h2>
+    <p class="note" id="rgsum"></p>
+    <div class="grid2" style="margin-top:12px">
+      <label>Style
+        <select id="rgstyle">
+          <option value="std">Équilibré</option>
+          <option value="veg">Végétarien</option>
+          <option value="lowc">Pauvre en glucides</option>
+          <option value="med">Méditerranéen</option>
+        </select>
+      </label>
+      <label>Repas par jour
+        <select id="rgmeals">
+          <option value="4">3 repas + collation</option>
+          <option value="3">3 repas</option>
+        </select>
+      </label>
+    </div>
+    <div class="acts"><button class="pri" id="rggen">Générer les menus</button></div>
+  </div>
+  <div class="card">
+    <details id="pantry">
+      <summary class="psum"><h2>Mes aliments en stock</h2><span class="tag" id="pcount"></span></summary>
+      <p class="note">Décochez ce que vous n'avez pas chez vous. Les menus le remplaceront par un aliment de la même famille que vous avez (par exemple du poulet par de la dinde). Pensez à générer à nouveau les menus après vos courses.</p>
+      <input id="pq" type="search" placeholder="Rechercher un aliment" autocomplete="off" style="margin-top:10px">
+      <div id="pgroups"></div>
+    </details>
+  </div>
+  <div class="card" id="plan"><p class="empty">Aucun menu pour l'instant : choisissez un style et appuyez sur « Générer les menus ».</p></div>
+</section>
+
+<!-- SPORT -->
+<section id="v-sport" hidden>
+  <div class="card" id="spweek"></div>
+  <div class="card">
+    <div class="seg" role="tablist" id="spseg">
+      <button data-sc="run" class="on">Running</button>
+      <button data-sc="cali">Poids du corps</button>
+      <button data-sc="gym">Salle de sport</button>
+    </div>
+    <div class="chips" id="splv">
+      <button data-lv="0" class="on">Tous niveaux</button>
+      <button data-lv="1">Débutant</button>
+      <button data-lv="2">Intermédiaire</button>
+      <button data-lv="3">Avancé</button>
+    </div>
+    <p class="tipbox" id="spintro" style="margin-top:12px"></p>
+    <p class="note">Chaque séance comprend son échauffement et ses étirements. Sur les dessins, la silhouette claire montre la position de départ et la silhouette foncée la position d'arrivée.</p>
+    <div id="splist"></div>
+  </div>
+  <div class="card"><h2>Mes dernières séances</h2><ul id="sphist"></ul></div>
+  <div class="card learn">
+    <h2 style="margin-bottom:8px">Bien comprendre le sport</h2>
+    <details><summary>Les bienfaits du sport</summary>
+      <ul><li><b>Cœur et tension</b> : le cœur devient plus efficace, la tension artérielle et le mauvais cholestérol baissent.</li>
+      <li><b>Muscles et os</b> : le renforcement protège le dos et les articulations, et les os deviennent plus solides.</li>
+      <li><b>Moral et stress</b> : l'effort libère des endorphines ; il réduit le stress et l'anxiété.</li>
+      <li><b>Sommeil</b> : on s'endort plus vite et on dort plus profondément.</li>
+      <li><b>Glycémie et poids</b> : le muscle consomme le sucre du sang et augmente la dépense d'énergie, même au repos.</li>
+      <li><b>Cerveau</b> : meilleure concentration et meilleure mémoire.</li></ul>
+      <p>Repère de l'OMS pour les adultes : 150 à 300 minutes d'activité modérée par semaine (ou 75 à 150 minutes d'activité intense), plus 2 séances de renforcement musculaire.</p></details>
+    <details><summary>Pourquoi ne jamais commencer à froid</summary>
+      <p>L'échauffement fait monter doucement le rythme cardiaque, la température des muscles et la souplesse des articulations. Un muscle chaud est plus fort et se blesse moins. Chaque séance de l'application commence donc par 5 à 10 minutes d'échauffement et se termine par des étirements.</p></details>
+    <details><summary>Étirements : quand et comment</summary>
+      <p>Avant l'effort, préférez des mouvements dynamiques (cercles de bras, balancés de jambe). Les étirements tenus 20 à 30 secondes se font après la séance ou à un autre moment, en respirant calmement. Un étirement tire un peu mais ne fait jamais mal : pas d'à-coups.</p></details>
+    <details><summary>La douche froide</summary>
+      <ul><li><b>Effets</b> : réveil, vigilance, sensation d'énergie et de bonne humeur. Elle peut un peu diminuer la sensation de courbatures.</li>
+      <li><b>Comment faire</b> : finissez votre douche par 30 secondes d'eau froide, en respirant lentement, puis allongez jusqu'à 1 ou 2 minutes au fil des semaines.</li>
+      <li><b>En prise de masse</b> : un froid intense (bain glacé) juste après la musculation pourrait freiner un peu la construction du muscle. Attendez quelques heures, ou restez sur une douche fraîche et courte.</li>
+      <li><b>Prudence</b> : à éviter en cas de maladie du cœur, de tension non contrôlée ou de syndrome de Raynaud, sauf avis de votre médecin.</li></ul></details>
+    <details><summary>La douche chaude</summary>
+      <ul><li><b>Effets</b> : elle détend les muscles, soulage les raideurs et apaise le stress.</li>
+      <li><b>Pour mieux dormir</b> : une douche chaude 1 à 2 heures avant le coucher aide à s'endormir, car le corps se refroidit ensuite.</li>
+      <li><b>Prudence</b> : pas trop chaude ni trop longue (peau sèche). Juste après un gros effort, commencez tiède : la chaleur peut donner des vertiges.</li></ul></details>
+    <details><summary>Alterner chaud et froid</summary>
+      <p>La douche « écossaise » alterne 1 minute chaude et 20 à 30 secondes froides, 3 fois, en finissant par le froid. Beaucoup de sportifs l'utilisent pour se sentir mieux récupérés. Les preuves scientifiques restent modestes, mais c'est sans danger pour la plupart des gens (mêmes précautions que pour le froid).</p></details>
+    <details><summary>Bien récupérer</summary>
+      <ul><li>Dormir 7 à 9 heures : c'est pendant le sommeil que le muscle se répare.</li>
+      <li>Manger des protéines et des glucides dans les 2 heures après la séance.</li>
+      <li>Boire régulièrement, avant, pendant et après l'effort.</li>
+      <li>Prévoir au moins 1 à 2 jours de repos par semaine.</li>
+      <li>Les courbatures sont normales pendant 24 à 72 heures. Une douleur vive ou dans une articulation, elle, impose d'arrêter.</li></ul></details>
+  </div>
+</section>
+
+<!-- SUIVI -->
+<section id="v-suivi" hidden>
+  <div class="card">
+    <h2 id="trtitle">Mon évolution</h2>
+    <div class="kpis" id="kpis"></div>
+    <svg id="wchart" role="img" aria-label="Évolution du poids"></svg>
+    <p class="tipbox" id="wnote" style="margin-top:10px"></p>
+  </div>
+  <div class="card">
+    <h2>Nouvelle pesée</h2>
+    <div class="wform">
+      <label>Poids (kg)<input id="wkg" type="number" step="0.1" min="25" max="350" inputmode="decimal"></label>
+      <label>Tour de taille (cm)<input id="wwaist" type="number" step="0.5" min="40" max="200" inputmode="decimal" placeholder="facultatif"></label>
+      <button class="pri" id="wadd">Enregistrer la pesée</button>
+    </div>
+    <p class="note">Pesez-vous le matin, à jeun, après être passé aux toilettes : c'est là que le poids varie le moins. Le tour de taille, mesuré au nombril, montre si vous perdez du gras même quand la balance ne bouge pas.</p>
+    <ul id="wlist"></ul>
+  </div>
+  <div class="card">
+    <div class="row" style="align-items:center"><h2>Régularité</h2><span class="tag" id="streak"></span></div>
+    <div class="cal" id="cal"></div>
+    <div class="key"><span><i style="background:var(--leaf)"></i>Dans l'objectif (±10 %)</span><span><i style="background:var(--sun)"></i>En dessous</span><span><i style="background:var(--tom)"></i>Au-dessus</span><span><i style="background:var(--line)"></i>Rien noté</span><span><i style="background:var(--ink);border-radius:50%;width:8px;height:8px"></i>Séance de sport</span></div>
+    <p class="note" id="calnote"></p>
+  </div>
+  <div class="card" id="bal"></div>
+</section>
+
+<!-- PROFIL -->
+<section id="v-profil" hidden>
+  <div class="card">
+    <h2 id="pftitle">Profil</h2>
+    <div id="pintro"></div>
+    <form id="pform" style="display:grid;gap:12px;margin-top:14px">
+      <label>Prénom<input id="pname" required maxlength="40" autocomplete="off"></label>
+      <div class="grid2">
+        <label>Sexe<select id="psex"><option value="f">Femme</option><option value="m">Homme</option></select></label>
+        <label>Âge<input id="page" type="number" min="14" max="100" required inputmode="numeric"></label>
+        <label>Taille (cm)<input id="pheight" type="number" min="120" max="230" required inputmode="numeric"></label>
+        <label>Poids (kg)<input id="pweight" type="number" step="0.1" min="30" max="350" required inputmode="decimal"></label>
+      </div>
+      <label>Activité
+        <select id="pact">
+          <option value="1.2">Sédentaire (bureau, peu de marche)</option>
+          <option value="1.375">Légère (sport 1–3 fois / semaine)</option>
+          <option value="1.55">Modérée (sport 3–5 fois / semaine)</option>
+          <option value="1.725">Élevée (sport 6–7 fois / semaine)</option>
+          <option value="1.9">Très élevée (travail physique + sport)</option>
+        </select>
+      </label>
+      <p class="tipbox" id="pprog" hidden></p>
+      <label id="pgoalw">Objectif
+        <select id="pgoal">
+          <option value="-550">Perdre du poids (≈ 0,5 kg / semaine)</option>
+          <option value="-275">Perdre doucement (≈ 0,25 kg / semaine)</option>
+          <option value="0">Maintenir mon poids</option>
+          <option value="275">Prendre du poids (≈ 0,25 kg / semaine)</option>
+          <option value="500">Prendre du muscle (≈ 0,5 kg / semaine)</option>
+        </select>
+      </label>
+      <div class="big" id="pcalc"></div>
+      <ol class="steps" id="psteps"></ol>
+      <div class="acts">
+        <button class="pri" type="submit" id="psave">Enregistrer</button>
+        <button type="button" class="ghost" id="pnew">Nouvelle personne</button>
+        <button type="button" class="ghost" id="pdel">Supprimer</button>
+      </div>
+    </form>
+    <p class="note">Le minimum est fixé à 1 200 kcal (femme) ou 1 500 kcal (homme). Ces chiffres sont des estimations : pour un régime strict, une grossesse ou un problème de santé, demandez l'avis d'un médecin ou d'un diététicien.</p>
+  </div>
+</section>
+</main>
+
+<nav><div>
+  <button data-v="jour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Jour</button>
+  <button data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Programme</button>
+  <button data-v="regime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>Menus</button>
+  <button data-v="sport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></svg>Sport</button>
+  <button data-v="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>Suivi</button>
+  <button data-v="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</div></nav>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" class="sheet" id="addform">
+    <div class="sh"><h2 id="dtitle">Ajouter</h2><button type="button" id="dclose" class="ghost" aria-label="Fermer">✕</button></div>
+    <input id="q" type="search" placeholder="Rechercher un aliment (pain, poulet, pomme…)" autocomplete="off">
+    <div class="res" id="res"></div>
+    <div class="grid2">
+      <label>Quantité (g ou ml)<input id="grams" type="number" min="1" max="3000" inputmode="numeric"></label>
+      <label>ou en unités<select id="portion"></select></label>
+    </div>
+    <details>
+      <summary style="cursor:pointer;color:var(--mute);font-size:14px;min-height:32px">Aliment absent de la liste ? Saisie libre</summary>
+      <div class="grid2" style="margin-top:8px">
+        <label>Nom<input id="cname" maxlength="60" autocomplete="off"></label>
+        <label>kcal pour 100 g<input id="ckcal" type="number" min="0" max="950" inputmode="numeric"></label>
+      </div>
+    </details>
+    <p class="tipbox" id="ftip" hidden></p>
+    <div class="row"><span class="prev" id="preview">—</span><button class="pri" id="addbtn" value="add">Ajouter au repas</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="fig.js"></script>
+<script>
+{
+/* ---------- Données de référence ---------- */
+// nom, kcal/100g, protéines, glucides, lipides (g/100g), catégorie, unité [singulier, pluriel, g par unité, compter en unités dans les menus]
+const F=[
+["Pain baguette",270,9,55,1.2,"st",["tranche de baguette","tranches de baguette",20,1]],
+["Pain complet",247,9,45,3,"st",["tranche","tranches",40,1]],
+["Flocons d'avoine",372,13,59,7,"st",["cuillère à soupe","cuillères à soupe",10,0]],
+["Muesli sans sucre ajouté",360,10,60,7,"st",["cuillère à soupe","cuillères à soupe",10,0]],
+["Riz blanc cuit",130,2.7,28,0.3,"st",["cuillère à soupe","cuillères à soupe",30,0]],
+["Riz complet cuit",123,2.7,25,1,"st",["cuillère à soupe","cuillères à soupe",30,0]],
+["Pâtes cuites",150,5.5,30,0.9,"st",["cuillère à soupe","cuillères à soupe",30,0]],
+["Pâtes complètes cuites",140,6,27,1.1,"st",["cuillère à soupe","cuillères à soupe",30,0]],
+["Quinoa cuit",120,4.4,21,1.9,"st",["cuillère à soupe","cuillères à soupe",30,0]],
+["Pomme de terre cuite",80,2,17,0.1,"st",["pomme de terre moyenne","pommes de terre moyennes",125,1]],
+["Patate douce cuite",90,2,21,0.1,"st",["patate douce moyenne","patates douces moyennes",200,1]],
+["Semoule cuite",112,3.8,23,0.2,"st",["cuillère à soupe","cuillères à soupe",30,0]],
+["Lentilles cuites",116,9,20,0.4,"lg",["cuillère à soupe","cuillères à soupe",30,0]],
+["Pois chiches cuits",164,9,27,2.6,"lg",["cuillère à soupe","cuillères à soupe",30,0]],
+["Haricots rouges cuits",127,8.7,23,0.5,"lg",["cuillère à soupe","cuillères à soupe",30,0]],
+["Blanc de poulet cuit",165,31,0,3.6,"pr",["filet","filets",130,0]],
+["Steak haché 5 %",125,21,0,5,"pr",["steak","steaks",100,1]],
+["Steak haché 15 %",215,18,0,15,"pr",["steak","steaks",100,1]],
+["Filet de dinde",135,29,0,1.5,"pr",["escalope","escalopes",120,0]],
+["Saumon cuit",206,22,0,13,"pr",["pavé","pavés",125,0]],
+["Cabillaud cuit",105,23,0,1,"pr",["filet","filets",150,0]],
+["Thon au naturel",116,26,0,1,"pr",["petite boîte","petites boîtes",100,0]],
+["Jambon blanc",115,20,1,3.5,"pr",["tranche","tranches",40,1]],
+["Œuf",145,12.5,0.7,10,"pr",["œuf","œufs",55,1]],
+["Tofu nature",120,13,2,7,"pr",["tranche","tranches",60,0]],
+["Tempeh",192,20,8,11,"pr",["tranche","tranches",50,0]],
+["Yaourt nature",60,4,5,3,"da",["pot","pots",125,1]],
+["Skyr nature",60,10,4,0.2,"da",["pot","pots",150,1]],
+["Fromage blanc 0 %",46,8,4,0.1,"da",["cuillère à soupe","cuillères à soupe",30,0]],
+["Fromage blanc 3 %",75,7.5,4,3,"da",["cuillère à soupe","cuillères à soupe",30,0]],
+["Lait demi-écrémé",46,3.3,4.8,1.6,"da",["verre","verres",200,0]],
+["Boisson soja",40,3.3,2,1.8,"da",["verre","verres",200,0]],
+["Emmental",380,28,0,30,"da",["portion","portions",30,0]],
+["Camembert",280,20,0.5,22,"da",["portion","portions",30,1]],
+["Brocoli cuit",35,2.4,4,0.4,"vg",["bouquet","bouquets",20,0]],
+["Haricots verts cuits",31,1.8,5,0.2,"vg",["poignée","poignées",50,0]],
+["Courgette cuite",17,1.2,2,0.3,"vg",["courgette","courgettes",200,0]],
+["Carottes",41,0.9,8,0.2,"vg",["carotte","carottes",80,1]],
+["Tomate",18,0.9,3,0.2,"vg",["tomate","tomates",100,1]],
+["Salade verte",15,1.4,2,0.2,"vg",["bol","bols",40,0]],
+["Épinards cuits",23,3,1.4,0.4,"vg",["cuillère à soupe","cuillères à soupe",30,0]],
+["Poivron",26,1,5,0.3,"vg",["poivron","poivrons",150,0]],
+["Ratatouille",60,1.3,6,3.3,"vg",["cuillère à soupe","cuillères à soupe",30,0]],
+["Soupe de légumes",35,1.2,5,1,"vg",["bol","bols",250,0]],
+["Pomme",52,0.3,12,0.2,"fr",["pomme","pommes",150,1]],
+["Banane",89,1.1,20,0.3,"fr",["banane","bananes",120,1]],
+["Orange",47,0.9,10,0.1,"fr",["orange","oranges",150,1]],
+["Fruits rouges",45,1,8,0.4,"fr",["poignée","poignées",40,0]],
+["Kiwi",61,1.1,12,0.5,"fr",["kiwi","kiwis",75,1]],
+["Compote sans sucre ajouté",55,0.3,12,0.1,"fr",["pot","pots",100,1]],
+["Amandes",580,21,9,50,"nu",["amande","amandes",1.2,0]],
+["Noix",650,15,7,65,"nu",["cerneau","cerneaux",2.5,0]],
+["Beurre de cacahuète",590,25,16,50,"nu",["cuillère à soupe","cuillères à soupe",15,0]],
+["Huile d'olive",900,0,0,100,"ft",["cuillère à soupe","cuillères à soupe",10,0]],
+["Beurre",740,0.7,0.6,82,"ft",["noisette","noisettes",10,0]],
+["Avocat",160,2,2,15,"ft",["avocat","avocats",160,0]],
+["Confiture",250,0.4,60,0.1,"sw",["cuillère à café","cuillères à café",10,0]],
+["Miel",310,0.4,80,0,"sw",["cuillère à café","cuillères à café",10,0]],
+["Chocolat noir 70 %",570,8,36,42,"sw",["carré","carrés",10,1]],
+["Croissant",410,8,45,21,"sw",["croissant","croissants",60,1]],
+["Pizza margherita",250,11,30,9,"ds",["part","parts",100,1]],
+["Quiche lorraine",270,10,18,18,"ds",["part","parts",150,1]],
+["Sandwich jambon-beurre",265,12,32,10,"ds",["sandwich","sandwichs",250,1]],
+["Burger",250,13,24,11,"ds",["burger","burgers",220,1]],
+["Frites",310,3.5,40,15,"ds",["cornet moyen","cornets moyens",130,0]],
+["Café noir",2,0.1,0,0,"bv",["tasse","tasses",150,1]],
+["Jus d'orange",45,0.7,10,0.2,"bv",["verre","verres",200,1]],
+["Soda sucré",42,0,10.6,0,"bv",["canette","canettes",330,1]],
+["Vin rouge",85,0.1,2.6,0,"bv",["verre","verres",125,1]],
+["Bière",43,0.5,3.6,0,"bv",["demi","demis",250,1]]
+];
+const FOOD=F.map(([n,k,p,c,f,cat,por],i)=>({id:i,n,k,p,c,f,cat,por}));
+const byName=Object.fromEntries(FOOD.map(x=>[x.n,x]));
+
+const MEALS=[
+  {id:"pdj",n:"Petit-déjeuner",col:"var(--m1)"},
+  {id:"dej",n:"Déjeuner",col:"var(--m2)"},
+  {id:"din",n:"Dîner",col:"var(--m3)"},
+  {id:"col",n:"Collation",col:"var(--m4)"}
+];
+
+/* Modèles de repas pour le générateur : [aliment, part relative en kcal] */
+const T={
+ std:{
+  pdj:[[["Flocons d'avoine",.45],["Lait demi-écrémé",.25],["Banane",.3]],[["Pain complet",.45],["Beurre",.15],["Confiture",.1],["Yaourt nature",.15],["Orange",.15]],[["Skyr nature",.3],["Muesli sans sucre ajouté",.45],["Fruits rouges",.25]],[["Œuf",.4],["Pain complet",.45],["Kiwi",.15]]],
+  main:[[["Blanc de poulet cuit",.35],["Riz complet cuit",.35],["Brocoli cuit",.12],["Huile d'olive",.18]],[["Saumon cuit",.45],["Pomme de terre cuite",.35],["Haricots verts cuits",.2]],[["Steak haché 5 %",.32],["Pâtes complètes cuites",.4],["Tomate",.1],["Huile d'olive",.18]],[["Filet de dinde",.32],["Semoule cuite",.38],["Ratatouille",.3]],[["Cabillaud cuit",.3],["Quinoa cuit",.4],["Épinards cuits",.1],["Huile d'olive",.2]],[["Œuf",.35],["Pain complet",.3],["Salade verte",.05],["Soupe de légumes",.3]],[["Jambon blanc",.25],["Pâtes cuites",.45],["Courgette cuite",.1],["Emmental",.2]]],
+  col:[[["Pomme",.45],["Amandes",.55]],[["Fromage blanc 3 %",.55],["Fruits rouges",.45]],[["Banane",.5],["Beurre de cacahuète",.5]],[["Yaourt nature",.5],["Compote sans sucre ajouté",.5]]]
+ },
+ veg:{
+  pdj:[[["Flocons d'avoine",.45],["Boisson soja",.25],["Banane",.3]],[["Pain complet",.5],["Beurre de cacahuète",.3],["Kiwi",.2]],[["Skyr nature",.3],["Muesli sans sucre ajouté",.45],["Fruits rouges",.25]]],
+  main:[[["Lentilles cuites",.45],["Riz complet cuit",.3],["Carottes",.1],["Huile d'olive",.15]],[["Tofu nature",.35],["Riz blanc cuit",.35],["Brocoli cuit",.12],["Huile d'olive",.18]],[["Pois chiches cuits",.4],["Semoule cuite",.35],["Ratatouille",.25]],[["Œuf",.4],["Patate douce cuite",.35],["Épinards cuits",.1],["Huile d'olive",.15]],[["Tempeh",.35],["Quinoa cuit",.35],["Poivron",.1],["Huile d'olive",.2]],[["Haricots rouges cuits",.4],["Riz complet cuit",.35],["Tomate",.1],["Avocat",.15]]],
+  col:[[["Pomme",.45],["Amandes",.55]],[["Fromage blanc 3 %",.55],["Fruits rouges",.45]],[["Banane",.5],["Noix",.5]]]
+ },
+ lowc:{
+  pdj:[[["Œuf",.6],["Avocat",.25],["Tomate",.15]],[["Skyr nature",.45],["Noix",.35],["Fruits rouges",.2]],[["Fromage blanc 3 %",.5],["Amandes",.35],["Kiwi",.15]]],
+  main:[[["Blanc de poulet cuit",.45],["Brocoli cuit",.2],["Huile d'olive",.2],["Avocat",.15]],[["Saumon cuit",.6],["Épinards cuits",.15],["Huile d'olive",.25]],[["Steak haché 15 %",.55],["Haricots verts cuits",.2],["Salade verte",.05],["Huile d'olive",.2]],[["Cabillaud cuit",.4],["Ratatouille",.35],["Huile d'olive",.25]],[["Œuf",.5],["Courgette cuite",.2],["Emmental",.3]],[["Filet de dinde",.45],["Poivron",.15],["Huile d'olive",.25],["Salade verte",.15]]],
+  col:[[["Amandes",.6],["Fromage blanc 3 %",.4]],[["Emmental",.6],["Tomate",.4]],[["Skyr nature",.5],["Noix",.5]]]
+ },
+ med:{
+  pdj:[[["Pain complet",.45],["Huile d'olive",.15],["Tomate",.1],["Yaourt nature",.3]],[["Yaourt nature",.3],["Flocons d'avoine",.35],["Noix",.2],["Miel",.15]],[["Pain complet",.4],["Œuf",.4],["Orange",.2]]],
+  main:[[["Saumon cuit",.4],["Quinoa cuit",.35],["Courgette cuite",.1],["Huile d'olive",.15]],[["Pois chiches cuits",.4],["Semoule cuite",.3],["Ratatouille",.3]],[["Cabillaud cuit",.3],["Pomme de terre cuite",.35],["Haricots verts cuits",.1],["Huile d'olive",.25]],[["Blanc de poulet cuit",.35],["Riz complet cuit",.35],["Poivron",.1],["Huile d'olive",.2]],[["Lentilles cuites",.45],["Pâtes complètes cuites",.3],["Tomate",.1],["Huile d'olive",.15]]],
+  col:[[["Orange",.4],["Amandes",.6]],[["Yaourt nature",.5],["Miel",.15],["Noix",.35]],[["Pomme",.5],["Noix",.5]]]
+ }
+};
+
+/* ---------- Programmes ---------- */
+// pct : écart par rapport à la dépense du jour ; pk : g de protéines par kg ; fat : part des lipides
+const PROG=[
+ {id:"masse",n:"Prise de masse",sub:"Gagner du muscle",pct:.10,pk:2.0,fat:.25,weeks:12,meals:"4",style:"std",
+  why:"Un léger surplus de calories fournit les matériaux pour construire du muscle, à condition de s'entraîner. Un surplus trop grand se transforme surtout en graisse.",
+  rules:["Manger environ 10 % de plus que votre dépense du jour","2 g de protéines par kg de poids, réparties sur 4 repas","Faire de la musculation 3 à 4 fois par semaine : sans entraînement, le surplus devient de la graisse","Viser +0,25 à +0,5 kg par semaine : plus vite, c'est surtout du gras"],
+  phases:[["Semaines 1 à 2","Adaptation : augmentez les portions de féculents petit à petit pour habituer votre appétit."],["Semaines 3 à 10","Progression : si le poids ne bouge pas pendant 2 semaines, ajoutez 150 kcal par jour."],["Semaines 11 à 12","Bilan : comparez tour de taille, force et photos, puis continuez ou stabilisez."]]},
+ {id:"grossir",n:"Prise de poids",sub:"Pour les gabarits minces qui ont du mal à grossir",pct:.15,pk:1.6,fat:.32,weeks:8,meals:"4",style:"med",
+  why:"Quand on a peu d'appétit, le plus dur est de manger assez. On mise sur des aliments denses en énergie, qui apportent beaucoup sans remplir l'estomac.",
+  rules:["Manger toutes les 3 à 4 heures, même sans grande faim","Ajouter une cuillère d'huile d'olive aux plats : 90 kcal sans volume","Prendre des collations riches : oléagineux, beurre de cacahuète, laitages, banane","Boire plutôt après les repas pour ne pas se remplir d'eau"],
+  phases:[["Semaines 1 à 2","Mettre en place 4 prises alimentaires par jour, à heures fixes."],["Semaines 3 à 6","Si moins de 0,25 kg gagné par semaine, ajoutez une collation."],["Semaines 7 à 8","Stabiliser le nouveau rythme et ajouter du sport pour que le poids gagné soit du muscle."]]},
+ {id:"seche",n:"Sèche",sub:"Perdre du gras en gardant ses muscles",pct:-.20,pk:2.2,fat:.25,weeks:8,meals:"4",style:"lowc",
+  why:"On crée un déficit net, mais on monte les protéines et on garde la musculation : le corps puise alors dans le gras plutôt que dans les muscles.",
+  rules:["Déficit d'environ 20 % de votre dépense du jour","2,2 g de protéines par kg : elles protègent les muscles et calment la faim","Continuer la musculation avec les mêmes charges","Légumes à volonté à chaque repas pour le volume et la satiété","Perte visée : 0,5 à 1 % du poids par semaine"],
+  phases:[["Semaines 1 à 2","Mise en place : pesez vos aliments pour apprendre les portions."],["Semaines 3 à 6","Cœur de la sèche : si le poids stagne 2 semaines, retirez 100 à 150 kcal ou ajoutez de la marche."],["Semaines 7 à 8","Sortie : remontez de 100 kcal par semaine jusqu'au maintien pour éviter l'effet rebond."]]},
+ {id:"perte",n:"Perte de poids",sub:"Mincir durablement, sans frustration",pct:-.15,pk:1.8,fat:.30,weeks:12,meals:"4",style:"std",
+  why:"Un déficit modéré se tient sur la durée. On change ses habitudes progressivement, ce qui limite la faim et la reprise de poids.",
+  rules:["Déficit d'environ 15 % : on perd sans avoir faim en permanence","Moitié de l'assiette en légumes, un quart en protéines, un quart en féculents","Limiter les boissons sucrées et l'alcool : ce sont des calories qui ne rassasient pas","Marcher chaque jour : 30 minutes = environ 150 kcal"],
+  phases:[["Semaines 1 à 4","Noter tout ce qu'on mange : la prise de conscience suffit souvent à perdre les premiers kilos."],["Semaines 5 à 10","Ajuster : une pesée par semaine, à jeun, et on suit la tendance."],["Semaines 11 à 12","Consolider les habitudes qui ont marché avant de lancer une nouvelle phase."]]},
+ {id:"equi",n:"Rééquilibrage",sub:"Garder son poids et mieux manger",pct:0,pk:1.4,fat:.30,weeks:6,meals:"3",style:"med",
+  why:"Ici, pas de surplus ni de déficit : on mange ce qu'on dépense, mais avec de meilleurs aliments et des repas réguliers.",
+  rules:["Manger autant que votre dépense du jour","Des protéines à chaque repas","5 portions de fruits et légumes par jour","Des aliments peu transformés le plus souvent possible"],
+  phases:[["Semaines 1 à 2","Observer : notez vos repas habituels sans rien changer."],["Semaines 3 à 4","Améliorer : remplacez un produit transformé par jour par un aliment simple."],["Semaines 5 à 6","Ancrer : gardez les 3 habitudes qui vous conviennent le mieux."]]}
+];
+const PROGX={
+ masse:{who:"Personnes qui font (ou vont commencer) de la musculation et veulent gagner du muscle, avec un poids normal ou un peu bas.",
+  exp:[["Semaines 1 à 4","Le poids monte vite au début (1 à 1,5 kg) : c'est surtout de l'eau et des réserves d'énergie dans les muscles. C'est normal."],["Mois 2 et 3","La prise ralentit et devient régulière. La force augmente presque à chaque séance."],["Après 3 mois","Les muscles sont plus visibles. Un peu de gras est inévitable : une courte sèche pourra suivre."]],
+  err:["Manger tout et n'importe quoi : le surplus doit rester modéré","Ne pas augmenter les charges à l'entraînement","Oublier les protéines au petit-déjeuner","Dormir moins de 7 heures"]},
+ grossir:{who:"Personnes minces (IMC sous 20 environ) qui ont peu d'appétit et du mal à prendre du poids. En cas de perte de poids involontaire, voyez d'abord un médecin.",
+  exp:[["Semaines 1 à 2","Manger plus demande un effort : l'appétit s'adapte en 1 à 2 semaines."],["Semaines 3 à 8","Environ +0,3 kg par semaine. Le visage et les bras se remplissent en premier."]],
+  err:["Sauter un repas parce qu'on n'a pas faim","Se remplir de crudités et d'eau avant le plat","Compter sur la malbouffe : elle cale vite sans nourrir"]},
+ seche:{who:"Personnes qui font de la musculation, avec un peu de gras à perdre (ventre, hanches) sans perdre leurs muscles.",
+  exp:[["Semaines 1 à 2","Perte rapide de 1 à 2 kg, surtout de l'eau. La faim augmente un peu."],["Semaines 3 à 6","Perte de gras régulière, le tour de taille diminue. La force doit rester stable."],["Semaines 7 à 8","De la fatigue peut apparaître : on remonte doucement les calories pour stabiliser."]],
+  err:["Couper trop de calories d'un coup","Arrêter la musculation pour ne faire que du cardio","Négliger le sommeil, qui augmente la faim","Paniquer à cause d'une seule pesée"]},
+ perte:{who:"Personnes en surpoids qui veulent mincir durablement, sans régime strict.",
+  exp:[["Mois 1","1 à 3 kg perdus, dont un peu d'eau. On apprend à reconnaître les bonnes portions."],["Mois 2 et 3","Environ 0,3 à 0,5 kg par semaine. Des paliers de 1 à 2 semaines sont normaux."],["Ensuite","On stabilise au moins aussi longtemps qu'on a maigri, pour éviter l'effet yo-yo."]],
+  err:["Vouloir aller trop vite","Supprimer complètement les féculents ou les plaisirs : on craque ensuite","Grignoter sans le noter","Manger plus les jours de sport pour « compenser »"]},
+ equi:{who:"Tout le monde : pour retrouver des repas réguliers et variés, sans chercher à changer de poids.",
+  exp:[["Semaines 1 à 2","On observe ses habitudes, sans les juger."],["Semaines 3 à 6","Plus d'énergie, une meilleure digestion et moins d'envies de sucre."]],
+  err:["Vouloir tout changer d'un coup","Se priver des repas de fête : ils font partie de l'équilibre"]}
+};
+const progOf=p=>p&&PROG.find(x=>x.id===p.prog)||null;
+const CAT={st:"Féculent : la source d'énergie principale. Pesez-le cuit : il double ou triple de poids à la cuisson.",lg:"Légumineuse : protéines végétales et fibres, très rassasiante.",pr:"Source de protéines : elle construit les muscles et cale longtemps.",da:"Laitage : protéines et calcium. Le skyr et le fromage blanc sont les plus riches en protéines.",vg:"Légume : très peu calorique et plein de fibres. À volonté !",fr:"Fruit : vitamines et fibres. Mieux vaut le manger entier qu'en jus.",nu:"Oléagineux : très calorique (bonnes graisses). Une poignée suffit, idéal en prise de masse.",ft:"Matière grasse : 9 kcal par gramme, le nutriment le plus calorique. Utile, mais dosez-la à la cuillère.",sw:"Produit sucré : pour le plaisir, mais il rassasie peu.",ds:"Plat préparé : souvent gras et salé, à garder pour les occasions.",bv:"Boisson : les calories liquides ne rassasient presque pas."};
+
+/* ---------- Utilitaires ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r0=x=>Math.round(x);
+const fmt=x=>r0(x).toLocaleString("fr-FR");
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
+
+/* ---------- Calculs ---------- */
+function needs(p){
+  if(!p)return null;
+  const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==="m"?5:-161);
+  const tdee=bmr*Number(p.act);
+  const floor=p.sex==="m"?1500:1200;
+  const pg=progOf(p);
+  let kcal=pg?tdee*(1+pg.pct):tdee+Number(p.goal);
+  const floored=kcal<floor;if(floored)kcal=floor;
+  kcal=Math.round(kcal/10)*10;
+  const prot=r0(p.weight*(pg?pg.pk:(Number(p.goal)<0?1.8:1.6)));
+  const fat=r0(kcal*(pg?pg.fat:.3)/9);
+  const carb=Math.max(0,r0((kcal-prot*4-fat*9)/4));
+  const wk=(kcal-tdee)*7/7700;
+  return {bmr:r0(bmr),tdee:r0(tdee),kcal,prot,fat,carb,floored,wk};
+}
+
+/* ---------- Stockage : db de la page, sinon ce navigateur ---------- */
+const ST={docs:{},db:null,col:null,mode:"local"};
+const LK="assiette-v1";
+function loadLocal(){try{ST.docs=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){ST.docs={}}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(ST.docs))}catch(e){}}
+async function put(id,obj){
+  ST.docs[id]=obj;render();
+  if(ST.mode==="db"){try{await ST.db.doc(ST.col+"/"+id).set(obj)}catch(e){toast("Échec de l'enregistrement");}}
+  else saveLocal();
+}
+async function del(id){
+  delete ST.docs[id];render();
+  if(ST.mode==="db"){try{await ST.db.doc(ST.col+"/"+id).delete()}catch(e){toast("Échec de la suppression");}}
+  else saveLocal();
+}
+const all=k=>Object.entries(ST.docs).filter(([,v])=>v&&v.kind===k).map(([id,v])=>({id,...v}));
+
+/* ---------- État ---------- */
+const S={sc:"run",lv:0,view:"jour",date:ymd(new Date()),pid:null,meal:"pdj",sel:null,loaded:false};
+try{S.pid=localStorage.getItem(LK+"-pid")}catch(e){}
+const people=()=>all("person").sort((a,b)=>(a.at||0)-(b.at||0));
+const cur=()=>people().find(p=>p.id===S.pid)||people()[0]||null;
+
+/* ---------- Rendu ---------- */
+function render(){
+  const ps=people(),p=cur();
+  if(p)S.pid=p.id;
+  $("who").innerHTML=ps.map(x=>`<option value="${esc(x.id)}"${p&&x.id===p.id?" selected":""}>${esc(x.name)}</option>`).join("")+`<option value="__new">+ Nouvelle personne</option>`;
+  $("who").hidden=!ps.length;
+  const today=ymd(new Date());
+  $("dlabel").textContent=S.date===today?"Aujourd'hui":S.date===addD(today,-1)?"Hier":parse(S.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  $("dayrow").hidden=S.view!=="jour";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.view));
+  ["jour","prog","regime","sport","suivi","profil"].forEach(v=>$("v-"+v).hidden=v!==S.view);
+  if(!p&&S.loaded&&S.view!=="profil"){go("profil");return}
+  if(S.view==="jour")renderDay(p);
+  if(S.view==="regime")renderPlan(p);
+  if(S.view==="prog")renderProg(p);
+  if(S.view==="sport")renderSport(p);
+  if(S.view==="suivi")renderTrack(p);
+  if(S.view==="profil")renderProfile(p);
+}
+
+function entries(pid,date){return all("meal").filter(e=>e.pid===pid&&e.date===date).sort((a,b)=>(a.at||0)-(b.at||0))}
+function sum(list){return list.reduce((s,e)=>({k:s.k+(+e.kcal||0),p:s.p+(+e.p||0),c:s.c+(+e.c||0),f:s.f+(+e.f||0)}),{k:0,p:0,c:0,f:0})}
+
+function renderDay(p){
+  const n=needs(p),list=p?entries(p.id,S.date):[],t=sum(list),goal=n?n.kcal:2000;
+  // anneau segmenté par repas
+  const R=50,C=2*Math.PI*R;let off=0;
+  const segs=MEALS.map(m=>{const k=sum(list.filter(e=>e.meal===m.id)).k;const len=Math.min(k/goal,1-off/C)*C;const s=len>0?`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${m.col}" stroke-width="14" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`:"";off+=len;return s}).join("");
+  $("ringsvg").innerHTML=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>`+segs;
+  const left=goal-t.k;
+  $("rleft").textContent=fmt(Math.abs(left));
+  $("rleft").style.color=left<0?"var(--tom)":"";
+  $("rsub").textContent=(left<0?"kcal de trop":"kcal restantes")+` · ${fmt(t.k)} / ${fmt(goal)}`;
+  const M=[["Protéines",t.p,n?n.prot:0,"var(--tom)","muscles et satiété"],["Glucides",t.c,n?n.carb:0,"var(--sun)","énergie"],["Lipides",t.f,n?n.fat:0,"var(--m3)","hormones et vitamines"]];
+  const pg=progOf(p);
+  $("macros").innerHTML=`<h3>${p?esc(p.name):"—"}${pg?` <span class="tag">${esc(pg.n)}</span>`:""}</h3>`+M.map(([l,v,g,c,d])=>`<div><div class="row"><span>${l}</span><b>${fmt(v)} / ${fmt(g)} g</b></div><div class="bar"><i style="width:${g?Math.min(100,v/g*100):0}%;background:${c}"></i></div><div class="mx">${d}</div></div>`).join("")
+    +MEALS.map(m=>`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${m.col}"></span> ${m.n}</span><b>${fmt(sum(list.filter(e=>e.meal===m.id)).k)} kcal</b></div>`).join("");
+  const [th,tx]=n?tipFor(p,n,list,t):["Bienvenue","Créez un profil pour commencer."];
+  $("tip").innerHTML=`<h3>${esc(th)}</h3><p>${esc(tx)}</p>`;
+  const split=n?mealSplit(4,n.kcal):{};
+  $("meals").innerHTML=MEALS.map(m=>{
+    const L=list.filter(e=>e.meal===m.id),k=sum(L).k;
+    return `<div class="meal"><div class="mh"><span class="dot" style="background:${m.col}"></span><h3>${m.n}</h3><small>${fmt(k)}${split[m.id]?" / ≈"+fmt(split[m.id]):""} kcal</small><button data-add="${m.id}" aria-label="Ajouter au ${m.n}">+ Ajouter</button></div>
+    ${L.length?`<ul>${L.map(e=>`<li class="it"><span>${esc(e.name)} <em>${units(e.name,e.grams)?esc(units(e.name,e.grams))+" · ":""}${fmt(e.grams)} g</em></span><em>${fmt(e.kcal)} kcal</em><button data-del="${esc(e.id)}" aria-label="Retirer ${esc(e.name)}">×</button></li>`).join("")}</ul>`:`<p class="empty">Rien de noté pour l'instant.</p>`}</div>`}).join("");
+}
+
+function tipFor(p,n,list,t){
+  const pg=progOf(p),left=n.kcal-t.k,pl=n.prot-t.p,gain=pg?pg.pct>0:Number(p.goal)>0,h=new Date().getHours(),isToday=S.date===ymd(new Date());
+  if(!list.length)return ["Par où commencer ?","Notez chaque repas juste après l'avoir mangé : c'est bien plus précis que de tout reconstituer le soir. Appuyez sur « + Ajouter » à côté du repas."];
+  if(left<-n.kcal*.1)return ["Au-dessus de l'objectif",`Vous dépassez de ${fmt(-left)} kcal. Pas de panique : un jour isolé ne change rien. Ce qui compte, c'est la moyenne de la semaine (voir l'onglet Suivi).`];
+  if(gain&&isToday&&h>=17&&left>n.kcal*.3)return ["Il manque des calories",`Pour progresser, il faut atteindre l'objectif : il reste ${fmt(left)} kcal. Un bol de flocons d'avoine avec du lait et une banane, c'est environ 450 kcal faciles à avaler.`];
+  if(pl>n.prot*.45&&t.k>n.kcal*.5)return ["Pensez aux protéines",`Il manque ${fmt(pl)} g de protéines. Elles rassasient et protègent les muscles : œufs, poulet, poisson, skyr, lentilles ou tofu.`];
+  if(left>=0&&left<n.kcal*.12)return ["Presque à l'objectif",`Il reste ${fmt(left)} kcal : un yaourt et un fruit, ou un bol de soupe, suffisent pour finir la journée.`];
+  if(left<0)return ["Objectif atteint","Vous êtes juste au-dessus de l'objectif : c'est dans la marge normale. Bravo pour la régularité !"];
+  return ["Bon rythme",`Il reste ${fmt(left)} kcal et ${fmt(Math.max(0,pl))} g de protéines. Une assiette repère : la moitié en légumes, un quart en protéines, un quart en féculents.`];
+}
+function mealSplit(nm,kcal){
+  return nm==3?{pdj:r0(kcal*.27),dej:r0(kcal*.4),din:r0(kcal*.33)}:{pdj:r0(kcal*.25),dej:r0(kcal*.35),din:r0(kcal*.3),col:r0(kcal*.1)};
+}
+const CATN={st:"Féculents",lg:"Légumineuses",pr:"Viandes, poissons, œufs, tofu",da:"Produits laitiers",vg:"Légumes",fr:"Fruits",nu:"Oléagineux",ft:"Matières grasses",sw:"Sucré"};
+const MEAT=new Set(FOOD.filter(f=>f.cat==="pr"&&!/Œuf|Tofu|Tempeh/.test(f.n)).map(f=>f.n));
+const FALL={pr:["lg","da"],lg:["pr"],da:["pr"],st:["lg"],nu:["ft"],ft:["nu"],sw:["fr"],fr:[],vg:[]};
+const offSet=()=>new Set((ST.docs.pantry&&ST.docs.pantry.off)||[]);
+function adapt(tpl,style,OFF){
+  let miss=0,subs=0;const used=new Set(tpl.map(x=>x[0])),out=[];
+  for(const [n,sh] of tpl){
+    if(!OFF.has(n)){out.push([n,sh]);continue}
+    const f=byName[n];let sub=null;
+    for(const c of [f.cat,...(FALL[f.cat]||[])]){
+      const cs=FOOD.filter(x=>x.cat===c&&!OFF.has(x.n)&&!used.has(x.n)&&!(style==="veg"&&MEAT.has(x.n))).sort((a,b)=>Math.abs(a.k-f.k)-Math.abs(b.k-f.k));
+      if(cs.length){sub=cs[0];break}
+    }
+    if(sub){used.add(sub.n);out.push([sub.n,sh]);subs++}else miss++;
+  }
+  const tot=out.reduce((a,x)=>a+x[1],0);
+  return {tpl:tot?out.map(([n,x])=>[n,x/tot]):[],miss,subs,score:miss*10+subs};
+}
+function choose(arr,start,style,OFF){
+  let best=null;
+  for(let j=0;j<arr.length;j++){const a=adapt(arr[(start+j)%arr.length],style,OFF);if(a.tpl.length&&(!best||a.score<best.score))best=a;if(a.score===0)break}
+  return best||{tpl:[],miss:1,subs:0};
+}
+function chooseN(arr,start,style,OFF,k){
+  const c=[];for(let j=0;j<arr.length;j++){const a=adapt(arr[(start+j)%arr.length],style,OFF);if(a.tpl.length)c.push(a)}
+  c.sort((x,y)=>x.score-y.score);
+  const seen=new Set(),r=[];for(const a of c){const key=a.tpl.map(x=>x[0]).sort().join("|");if(seen.has(key))continue;seen.add(key);r.push(a);if(r.length===k)break}
+  return r.length?r:[{tpl:[],miss:1,subs:0}];
+}
+const MO=(day,m)=>{const v=day&&day[m];if(!v)return null;return Array.isArray(v)?{o:[v],s:0}:v};
+const SEL=(day,m)=>{const v=MO(day,m);return v?v.o[Math.min(v.s||0,v.o.length-1)]:[]};
+const shortN=n=>n.replace(/ (cuits?|cuites?|nature|sans sucre ajouté|demi-écrémé|au naturel)\b/g,"").replace(/ \d+ %/,"");
+function renderPantry(){
+  const OFF=offSet(),q=$("pq").value.trim().toLowerCase(),cats=Object.keys(CATN),list=FOOD.filter(f=>CATN[f.cat]);
+  $("pcount").textContent=`${list.filter(f=>!OFF.has(f.n)).length} / ${list.length}`;
+  const box=$("pgroups");
+  if(box.dataset.k!==q){
+    box.dataset.k=q;
+    box.innerHTML=cats.map(c=>{const fs=list.filter(f=>f.cat===c&&(!q||f.n.toLowerCase().includes(q)));if(!fs.length)return "";
+      return `<div class="pgr"><div class="row"><h3 style="flex:1">${CATN[c]}</h3><button type="button" class="ghost" data-pall="${c}">Tout</button><button type="button" class="ghost" data-pnone="${c}">Aucun</button></div><div class="pchips">${fs.map(f=>`<label class="pc"><input type="checkbox" data-pf="${f.id}">${esc(f.n)}</label>`).join("")}</div></div>`}).join("")||`<p class="empty">Aucun aliment ne correspond.</p>`;
+  }
+  box.querySelectorAll("[data-pf]").forEach(i=>{const off=OFF.has(FOOD[+i.dataset.pf].n);i.checked=!off;i.parentNode.classList.toggle("off",off)});
+}
+function setOff(names,off){
+  const O=offSet();names.forEach(n=>off?O.add(n):O.delete(n));
+  ST.docs.pantry={kind:"pantry",off:[...O],at:Date.now()};renderPantry();
+  clearTimeout(setOff.h);setOff.h=setTimeout(()=>put("pantry",ST.docs.pantry),700);
+}
+
+const CAP={"Soupe de légumes":350,"Salade verte":100,"Tomate":200,"Ratatouille":250,"Fruits rouges":160,"Compote sans sucre ajouté":200,"Kiwi":225};
+function buildMeal(tpl,kcal){
+  // les légumes sont plafonnés à un volume réaliste ; les calories restantes vont aux autres aliments
+  const fs=tpl.map(([name,share])=>{const f=byName[name];const cap=f.cat==="vg"?(CAP[name]||250):f.cat==="fr"?(CAP[name]||250):Infinity;return {f,share,cap}});
+  let extra=0;fs.forEach(x=>{const g=kcal*x.share/x.f.k*100;if(g>x.cap){extra+=(g-x.cap)*x.f.k/100;x.g=x.cap}});
+  const free=fs.filter(x=>x.g==null),fsh=free.reduce((a,x)=>a+x.share,0);
+  free.forEach(x=>x.g=(kcal*x.share+(fsh?extra*x.share/fsh:0))/x.f.k*100);
+  return fs.map(({f,g})=>{const q=f.por[3]?Math.max(1,Math.round(g/f.por[2]))*f.por[2]:Math.max(5,Math.round(g/5)*5);return item(f,q)});
+}
+const qty=(f,k)=>(k===1?"1 "+f.por[0]:k+" "+f.por[1]);
+function units(name,g){const f=byName[name];if(!f)return "";const k=g/f.por[2];if(k<.75||(k>12&&f.por[2]>=5))return "";const r=Math.round(k);if(Math.abs(k-r)/k>.15)return "";return "≈ "+qty(f,r)}
+function item(f,g){return {name:f.n,grams:g,kcal:r0(f.k*g/100),p:+(f.p*g/100).toFixed(1),c:+(f.c*g/100).toFixed(1),f:+(f.f*g/100).toFixed(1)}}
+
+function generate(p){
+  const n=needs(p),style=$("rgstyle").value,nm=Number($("rgmeals").value),T0=T[style],split=mealSplit(nm,n.kcal);
+  const OFF=offSet();let subs=0,miss=0;
+  const pick=(arr,i,seed,kc)=>{const r=chooseN(arr,(i+seed)%arr.length,style,OFF,3);subs+=r[0].subs;miss+=r[0].miss;return {o:r.map(a=>buildMeal(a.tpl,kc)),s:0}};
+  const s1=Math.floor(Math.random()*7),s2=Math.floor(Math.random()*7),s3=Math.floor(Math.random()*5);
+  const days=[];
+  for(let d=0;d<7;d++){
+    const day={};
+    day.pdj=pick(T0.pdj,d,s1,split.pdj);
+    day.dej=pick(T0.main,d*2,s2,split.dej);
+    day.din=pick(T0.main,d*2+1,s2+3,split.din);
+    if(nm==4)day.col=pick(T0.col,d,s3,split.col);
+    days.push(day);
+  }
+  put("plan-"+p.id,{kind:"plan",pid:p.id,style,nm,kcal:n.kcal,start:ymd(new Date()),days,subs,miss,at:Date.now()});
+  S.pday=0;toast(subs?`Menus générés · ${subs} remplacement${subs>1?"s":""} selon votre stock`:"Menus générés");
+}
+
+function renderProg(p){
+  if(!p)return;
+  const n=needs(p),pg=progOf(p),today=ymd(new Date());
+  $("progwho").textContent=`Chaque programme ajuste les calories et les protéines. Les chiffres ci-dessous sont calculés pour ${p.name} (${String(p.weight).replace(".",",")} kg, dépense estimée ${fmt(n.tdee)} kcal par jour).`;
+  if(!pg){
+    $("progcur").innerHTML=`<h2>Quel est votre objectif ?</h2><p class="note">Un programme fixe pour vous la bonne quantité de calories et de protéines, la durée et les étapes à suivre. Choisissez-en un ci-dessous : vous pourrez en changer à tout moment.</p>`;
+  }else{
+    const st=p.progStart||today,days=Math.max(0,Math.round((parse(today)-parse(st))/864e5)),wkn=Math.min(pg.weeks,Math.floor(days/7)+1);
+    const w0=+p.progW||+p.weight,ws=all("weight").filter(w=>w.pid===p.id&&w.date>=st).sort((a,b)=>a.date<b.date?-1:1),wNow=ws.length?+ws[ws.length-1].kg:+p.weight;
+    const target=w0+n.wk*pg.weeks,exp=w0+n.wk*Math.min(days/7,pg.weeks),dif=wNow-w0;
+    const sg=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1).replace(".",",");
+    $("progcur").innerHTML=`<div class="row"><h2>${esc(pg.n)}</h2><span class="tag">Semaine ${wkn} sur ${pg.weeks}</span></div>
+    <div class="bar" style="margin:12px 0 4px"><i style="width:${Math.min(100,days/(pg.weeks*7)*100)}%;background:var(--tom)"></i></div>
+    <p class="note" style="margin:0 0 12px">Commencé le ${parse(st).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} à ${w0.toFixed(1).replace(".",",")} kg</p>
+    <div class="big"><div class="hl"><b>${fmt(n.kcal)}</b><span>kcal par jour</span></div><div><b>${fmt(n.prot)} g</b><span>protéines par jour</span></div><div><b>${sg(n.wk)}</b><span>kg par semaine visés</span></div></div>
+    <p style="margin:14px 0 0">${pg.pct?`Poids actuel ${wNow.toFixed(1).replace(".",",")} kg (${sg(dif)} kg). À ce stade, on pouvait attendre environ ${exp.toFixed(1).replace(".",",")} kg ; objectif de fin de programme : environ ${target.toFixed(1).replace(".",",")} kg.`:`Poids actuel ${wNow.toFixed(1).replace(".",",")} kg (${sg(dif)} kg) : le but est de rester stable, à 1 kg près.`}</p>
+    <p class="note">${esc(pg.why)}</p>
+    <h3 style="margin-top:16px">Pour qui ?</h3><p style="margin:4px 0 0">${esc(PROGX[pg.id].who)}</p>
+    <h3 style="margin-top:16px">Les règles du programme</h3><ul class="rules">${pg.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    <h3 style="margin-top:16px">Les étapes</h3><div class="ph">${pg.phases.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("")}</div>
+    <h3 style="margin-top:16px">À quoi vous attendre</h3><div class="ph">${PROGX[pg.id].exp.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("")}</div>
+    <h3 style="margin-top:16px">Les erreurs à éviter</h3><ul class="rules">${PROGX[pg.id].err.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    <h3 style="margin-top:16px">Le sport qui va avec</h3><p style="margin:4px 0 0">${esc(SPREC[pg.id].txt)}</p>
+    <h3 style="margin-top:16px">Et l'assiette ?</h3><p style="margin:4px 0 0">Les menus de ce programme vous proposent 3 choix pour chaque repas, tous calculés pour ${fmt(n.kcal)} kcal par jour. Mangez ce qui vous plaît parmi eux.</p>
+    ${n.floored?`<div class="warn">Le calcul donnait moins que le minimum de sécurité : l'objectif a été relevé à ${fmt(n.kcal)} kcal.</div>`:""}
+    <div class="acts"><button class="pri" id="pgmenu">Générer les menus de ce programme</button><button class="ghost" id="pgsport">Voir les séances</button><button class="ghost" id="pgstop">Arrêter le programme</button></div>`;
+  }
+  $("proglist").innerHTML=PROG.map(x=>{const q=needs({...p,prog:x.id});const on=pg&&pg.id===x.id;
+    return `<div class="pg${on?" on":""}"><div class="row"><h3>${esc(x.n)}</h3><span class="tag">${x.weeks} semaines</span></div><p>${esc(x.sub)}</p>
+    <p class="note" style="margin:0">${fmt(q.kcal)} kcal par jour (${x.pct>0?"+":x.pct<0?"−":"±"}${Math.abs(r0(x.pct*100))} %) · ${fmt(q.prot)} g de protéines · ${x.pct?`${q.wk>=0?"+":"−"}${Math.abs(q.wk).toFixed(2).replace(".",",")} kg par semaine environ`:"poids stable"}</p>
+    <details><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--tom)">En savoir plus</summary><p><b>Pour qui ?</b> ${esc(PROGX[x.id].who)}</p><p style="margin-top:8px">${esc(x.why)}</p><ul class="rules">${PROGX[x.id].exp.map(([a,b])=>`<li><b>${esc(a)}</b> : ${esc(b)}</li>`).join("")}</ul></details>
+    ${on?`<p style="font-weight:600">Programme en cours</p>`:`<div><button class="pri" data-prog="${x.id}">Suivre ce programme</button></div>`}</div>`}).join("");
+}
+
+/* ---------- Séances ---------- */
+// [exercice, dosage, conseil]
+// [exercice, dosage, conseil, dessin]
+const WU={
+ run:{min:8,ex:[["Marche rapide","3 min","Augmentez le rythme petit à petit.","walk"],["Montées de genoux","2 × 20 s","Sur place, sur l'avant du pied.","knees"],["Talons-fesses","2 × 20 s","","kicks"],["Balancés de jambe","10 par jambe","Tenez-vous à un mur.","legswing"],["Cercles de bras","10 vers l'avant, 10 vers l'arrière","","armcirc"]]},
+ cali:{min:7,ex:[["Jumping jacks","1 min","","jack"],["Cercles de bras","10 vers l'avant, 10 vers l'arrière","","armcirc"],["Rotations du bassin","10 dans chaque sens","Mains sur les hanches.","hiprot"],["Squats lents","10","Sans forcer : on chauffe genoux et hanches.","squat"],["Pompes contre un mur","10","","wallpush"]]},
+ gym:{min:10,ex:[["Vélo ou rameur","5 min à allure facile","Vous devez transpirer légèrement.","bike"],["Cercles de bras","10 vers l'avant, 10 vers l'arrière","","armcirc"],["Squats au poids du corps","10","","squat"],["Série d'approche","1 série légère (environ la moitié de la charge) du premier exercice","Elle prépare les articulations au mouvement exact.",null]]}
+};
+const CD={
+ legs:[["Quadriceps","30 s par jambe","Genoux serrés, bassin vers l'avant.","quadst"],["Ischio-jambiers","30 s","Dos long, sans rebonds.","hamst"],["Mollets","30 s par jambe","Talon arrière au sol.","calfst"],["Avant de la hanche","30 s par côté","Poussez doucement le bassin vers l'avant.","hipst"],["Fessiers et bas du dos","30 s","Genoux vers la poitrine.","glutest"]],
+ upper:[["Pectoraux","30 s par bras","Main contre un mur, tournez le buste à l'opposé.","chestst"],["Épaules","30 s par bras","Tirez le bras tendu contre la poitrine.","shoulderst"],["Triceps","30 s par bras","Coude vers le plafond.","tricepsst"],["Dos (posture de l'enfant)","45 s","Respirez lentement dans le dos.","child"],["Abdominaux (cobra)","30 s","Hanches au sol, sans forcer sur le bas du dos.","cobra"]],
+ full:[["Quadriceps","30 s par jambe","","quadst"],["Ischio-jambiers","30 s","","hamst"],["Pectoraux","30 s par bras","","chestst"],["Épaules","30 s par bras","","shoulderst"],["Dos (posture de l'enfant)","45 s","","child"]]
+};
+const SES=[
+ {id:"r1",c:"run",cd:"legs",n:"Course-marche pour débuter",lv:1,min:35,met:6,goal:"Habituer le corps à courir sans se blesser.",ex:[["Course-marche","8 fois : 1 min de course très lente + 2 min de marche","Vous devez pouvoir parler en courant.","run"],["Marche de récupération","3 min","Laissez le souffle redescendre.","walk"]]},
+ {id:"r2",c:"run",cd:"legs",n:"Footing tranquille",lv:1,min:40,met:8,goal:"Construire l'endurance, la base de tout.",ex:[["Footing","25 min à allure lente","« Aisance respiratoire » : vous pouvez tenir une conversation.","run"],["Marche","3 min","Buvez de l'eau après la séance.","walk"]]},
+ {id:"r3",c:"run",cd:"legs",n:"Fractionné 30/30",lv:2,min:45,met:10,goal:"Améliorer la vitesse et brûler plus en moins de temps.",ex:[["Footing lent","10 min","","run"],["Fractionné","2 séries de 8 fois : 30 s rapide + 30 s très lent, 3 min de marche entre les séries","Rapide = environ 80 % de votre maximum, pas un sprint.","run"],["Retour au calme","5 min de footing très lent","","walk"]]},
+ {id:"r4",c:"run",cd:"legs",n:"Côtes",lv:2,min:45,met:10,goal:"Renforcer les jambes et le cœur.",ex:[["Footing jusqu'à une côte","10 min","","run"],["Montées","8 fois 45 s en montée, redescente en marchant","Petits pas, buste droit, poussez avec les bras.","hill"],["Retour au calme","10 min de footing lent","","run"]]},
+ {id:"r5",c:"run",cd:"legs",n:"Sortie longue",lv:2,min:70,met:8.5,goal:"Repousser ses limites d'endurance et apprendre au corps à utiliser ses graisses.",ex:[["Course continue","50 à 60 min à allure lente","La durée compte, pas la vitesse. Emportez de l'eau au-delà d'1 h.","run"]]},
+ {id:"r6",c:"run",cd:"legs",n:"Fractionné long 4 × 1 000 m",lv:3,min:60,met:11,goal:"Progresser sur 5 et 10 km.",ex:[["Footing + 3 accélérations de 20 s","15 min","","run"],["Fractionné","4 fois 1 000 m à allure 10 km, 2 min 30 de footing lent entre chaque","Même vitesse sur les 4 : partez prudemment.","run"],["Retour au calme","10 min de footing lent","","walk"]]},
+ {id:"c1",c:"cali",cd:"full",n:"Corps entier débutant",lv:1,min:35,met:5,goal:"Apprendre les mouvements de base à la maison, sans matériel.",ex:[["Squats","3 × 12","Les genoux suivent la direction des pieds, le dos reste droit.","squat"],["Pompes sur les genoux","3 × 8","Le corps forme une ligne des genoux à la tête.","kpushup"],["Fentes","3 × 10 (5 par jambe)","Le genou arrière descend près du sol.","lunge"],["Pont fessier","3 × 12","Serrez les fessiers en haut 2 secondes.","bridge"],["Gainage","3 × 20 s","Ne creusez pas le dos : rentrez le ventre.","plank"],["Repos","1 min 30 entre chaque tour","",null]]},
+ {id:"c2",c:"cali",cd:"upper",n:"Haut du corps",lv:2,min:45,met:6,goal:"Pectoraux, dos, épaules et bras avec juste une chaise et une table.",ex:[["Pompes","4 × 12","Descendez jusqu'à frôler le sol.","pushup"],["Dips sur une chaise","4 × 10","Coudes vers l'arrière, épaules basses.","dips"],["Rowing sous une table solide","4 × 10","Tirez la poitrine vers la table, corps gainé.","invrow"],["Pompes diamant","3 × 8","Mains rapprochées sous la poitrine : cible les triceps.","dpushup"],["Gainage","3 × 40 s","","plank"],["Repos","1 min 30 entre les séries","",null]]},
+ {id:"c3",c:"cali",cd:"legs",n:"Jambes et fessiers",lv:2,min:40,met:5.5,goal:"Des jambes fortes, sans matériel.",ex:[["Squats","4 × 20","Descendez au moins jusqu'à l'horizontale.","squat"],["Fentes bulgares (pied arrière sur une chaise)","3 × 10 par jambe","Le buste reste droit.","bulgare"],["Pont fessier sur une jambe","3 × 12 par jambe","","bridge1"],["Chaise contre le mur","3 × 40 s","Cuisses parallèles au sol.","wallsit"],["Mollets sur une marche","3 × 20","Montez haut, redescendez lentement.","calf"],["Repos","1 min entre les séries","",null]]},
+ {id:"c4",c:"cali",cd:"full",n:"HIIT 20 minutes",lv:2,min:32,met:8,goal:"Brûler un maximum en peu de temps, idéal en sèche.",ex:[["Format","4 tours de 5 exercices : 40 s d'effort, 20 s de repos, 1 min de repos entre les tours","",null],["Burpees","40 s","Version facile : sans saut ni pompe.","burpee"],["Mountain climbers","40 s","Hanches basses, genoux vers la poitrine.","climber"],["Squats sautés","40 s","Atterrissez en douceur, genoux souples.","jsquat"],["Montées de genoux","40 s","","knees"],["Gainage","40 s","","plank"]]},
+ {id:"c5",c:"cali",cd:"upper",n:"Tractions et gainage",lv:3,min:50,met:6,goal:"Force du dos et des abdominaux avec une barre de traction.",ex:[["Tractions","5 × le maximum","Descendez bras tendus, menton au-dessus de la barre.","pullup"],["Relevés de jambes suspendu","4 × 10","Sans balancer.","hlegraise"],["Pompes pieds surélevés","4 × 15","","declpush"],["Gainage latéral","3 × 45 s par côté","Le corps forme une ligne droite.","splank"],["Repos","2 min entre les séries de tractions","",null]]},
+ {id:"g1",c:"gym",cd:"full",n:"Corps entier sur machines",lv:1,min:55,met:5,goal:"Découvrir la salle en sécurité : les machines guident le mouvement.",ex:[["Presse à cuisses","3 × 12","Ne verrouillez pas les genoux en haut.","legpress"],["Développé couché à la machine","3 × 10","Omoplates serrées contre le dossier.","bench"],["Tirage vertical","3 × 12","Tirez la barre vers le haut de la poitrine.","pulldown"],["Rowing assis","3 × 12","Serrez les omoplates en fin de mouvement.","seatrow"],["Élévations latérales","3 × 12","Charge légère, bras légèrement fléchis.","lateral"],["Crunchs","3 × 15","Décollez juste les épaules.","crunch"]]},
+ {id:"g2",c:"gym",cd:"upper",n:"Push : pectoraux, épaules, triceps",lv:2,min:70,met:6,goal:"Séance de poussée pour la prise de masse.",ex:[["Développé couché","4 × 8","Omoplates serrées, barre vers le bas des pectoraux.","bench"],["Développé incliné aux haltères","3 × 10","","bench"],["Développé militaire","4 × 8","Gainez fort pour ne pas cambrer.","ohp"],["Élévations latérales","3 × 15","","lateral"],["Extensions triceps à la poulie","3 × 12","Coudes fixes contre le corps.","pushdown"],["Repos","2 min sur les exercices lourds, 1 min sur les autres","",null]]},
+ {id:"g3",c:"gym",cd:"upper",n:"Pull : dos, biceps",lv:2,min:70,met:6,goal:"Séance de tirage pour un dos large et épais.",ex:[["Soulevé de terre","4 × 6","Dos plat, la barre reste collée aux jambes. Apprenez-le léger.","deadlift"],["Tractions ou tirage vertical","4 × 8","","pulldown"],["Rowing barre","4 × 10","Buste penché, tirez vers le nombril.","bbrow"],["Face pull à la poulie","3 × 15","Excellent pour la posture des épaules.","facepull"],["Curl aux haltères","3 × 12","Coudes fixes, sans élan.","curl"]]},
+ {id:"g4",c:"gym",cd:"legs",n:"Legs : jambes",lv:2,min:70,met:6,goal:"Les plus gros muscles du corps : la séance qui fait le plus progresser.",ex:[["Squat à la barre","4 × 8","Descendez sous l'horizontale si la mobilité le permet.","bbsquat"],["Presse à cuisses","3 × 12","","legpress"],["Soulevé de terre jambes tendues","3 × 10","Sentez l'étirement à l'arrière des cuisses.","rdl"],["Leg curl","3 × 12","","legcurl"],["Mollets debout","4 × 15","","calf"]]},
+ {id:"g5",c:"gym",cd:"full",n:"Cardio et renforcement",lv:2,min:60,met:7,goal:"Garder le muscle et brûler plus pendant une sèche ou une perte de poids.",ex:[["Cardio","20 min de vélo ou rameur à allure modérée","Vous devez pouvoir parler par phrases courtes.","bike"],["Circuit","3 tours des 5 exercices suivants, 1 min de repos entre les tours","",null],["Goblet squat","12","Haltère contre la poitrine.","goblet"],["Pompes","12","","pushup"],["Rowing haltère","12 par bras","Une main et un genou sur un banc.","dbrow"],["Fentes marchées","12 par jambe","","lunge"],["Gainage","40 s","","plank"]]},
+ {id:"g6",c:"gym",cd:"full",n:"Force 5 × 5",lv:3,min:70,met:6,goal:"Gagner en force sur les grands mouvements.",ex:[["Squat","5 × 5","Lourd, mais technique parfaite. 3 min de repos.","bbsquat"],["Développé couché","5 × 5","","bench"],["Rowing barre","5 × 5","","bbrow"],["Progression","Ajoutez 2,5 kg à chaque séance réussie","",null]]}
+];
+const SCN={run:"Running",cali:"Poids du corps",gym:"Salle de sport"};
+const LVN=["","Débutant","Intermédiaire","Avancé"];
+const SPINTRO={run:"Courir renforce le cœur et dépense beaucoup de calories. Commencez lentement : si vous ne pouvez plus parler, vous allez trop vite. Augmentez la durée totale de 10 % par semaine au maximum.",
+ cali:"Le poids du corps suffit pour se muscler, sans matériel. Quand un exercice devient facile (plus de 15 répétitions propres), passez à une version plus difficile.",
+ gym:"Choisissez une charge qui permet de faire toutes les répétitions avec une bonne technique, les 2 dernières étant difficiles. Augmentez un peu la charge chaque semaine : c'est la surcharge progressive, le moteur de la prise de muscle."};
+const SPREC={masse:{ids:["g2","g3","g4","c2","c5","g6"],n:4,txt:"Pour la prise de masse : 3 à 4 séances de musculation par semaine, par exemple Push, Pull, Legs. Le cardio reste léger pour ne pas brûler le surplus."},
+ grossir:{ids:["g1","c1","c3"],n:3,txt:"Pour prendre du poids : 3 séances de renforcement par semaine pour que le poids gagné soit du muscle. Évitez les longues séances de cardio."},
+ seche:{ids:["g5","c4","r3","g2","g4"],n:4,txt:"Pour la sèche : gardez la musculation (elle protège les muscles) et ajoutez 1 à 2 séances de cardio ou de HIIT."},
+ perte:{ids:["r1","r2","c1","c4","g5"],n:3,txt:"Pour perdre du poids : 3 séances par semaine, en mélangeant cardio et renforcement, plus de la marche au quotidien."},
+ equi:{ids:["r2","c1","g1","c3"],n:3,txt:"Pour la forme : 3 séances variées par semaine. L'idéal : 150 minutes d'activité modérée."}};
+const exRows=list=>list.map(([a,b,c,f])=>`<div class="exr${f?"":" nf"}">${f?figSVG(f):""}<div><b>${esc(a)}</b> · ${esc(b)}${c?`<small>${esc(c)}</small>`:""}</div></div>`).join("");
+function renderSport(p){
+  if(!p)return;
+  const pg=progOf(p),rec=SPREC[pg?pg.id:"equi"],today=ymd(new Date()),t=parse(today),mon=addD(today,-((t.getDay()+6)%7));
+  const W=all("workout").filter(w=>w.pid===p.id).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));
+  const wk=W.filter(w=>w.date>=mon&&w.date<=today),kc=wk.reduce((a,w)=>a+(+w.kcal||0),0),mn=wk.reduce((a,w)=>a+(+w.min||0),0);
+  $("spweek").innerHTML=`<div class="row" style="align-items:center"><h2>Cette semaine</h2><span class="tag">${wk.length} / ${rec.n} séances</span></div>
+  <div class="bar" style="margin:12px 0"><i style="width:${Math.min(100,wk.length/rec.n*100)}%;background:var(--leaf)"></i></div>
+  <div class="kpis"><div><b>${wk.length}</b><span>séance${wk.length>1?"s":""}</span></div><div><b>${fmt(mn)}</b><span>minutes</span></div><div><b>${fmt(kc)}</b><span>kcal dépensées</span></div></div>
+  <p class="tipbox">${esc(pg?rec.txt:"Choisissez un programme pour recevoir des séances recommandées. "+rec.txt)}</p>
+  <p class="note">Ces calories sont déjà comptées dans le niveau d'activité de votre profil : inutile de manger plus les jours de sport, sauf séance très longue. Si vous faites plus ou moins de sport que prévu, mettez à jour l'activité dans le profil.</p>`;
+  document.querySelectorAll("#spseg button").forEach(b=>b.classList.toggle("on",b.dataset.sc===S.sc));
+  document.querySelectorAll("#splv button").forEach(b=>b.classList.toggle("on",+b.dataset.lv===S.lv));
+  $("spintro").textContent=SPINTRO[S.sc];
+  const list=SES.filter(x=>x.c===S.sc&&(!S.lv||x.lv===S.lv)).sort((a,b)=>(rec.ids.includes(b.id)-rec.ids.includes(a.id))||a.lv-b.lv);
+  $("splist").innerHTML=list.map(x=>{const k=r0(x.met*p.weight*x.min/60),done=W.some(w=>w.sid===x.id&&w.date===today),r=pg&&rec.ids.includes(x.id);
+    return `<div class="pg${r?" on":""}"><div class="row" style="align-items:center"><h3>${esc(x.n)}</h3><span class="tag">${LVN[x.lv]}</span></div>
+    <p>${esc(x.goal)}</p><p class="note" style="margin:0">${x.min} min · échauffement et étirements compris · environ ${fmt(k)} kcal pour ${esc(p.name)}${r?` · <b style="color:var(--ink)">recommandée pour votre programme</b>`:""}</p>
+    <details><summary>Voir la séance en images</summary>
+      <div class="blk"><h4>1. Échauffement · ${WU[x.c].min} min</h4><p>Indispensable : il prépare le cœur, les muscles et les articulations, et limite les blessures.</p>${exRows(WU[x.c].ex)}</div>
+      <div class="blk"><h4>2. La séance</h4>${exRows(x.ex)}</div>
+      <div class="blk"><h4>3. Étirements · 5 min</h4><p>Doucement, sans à-coups, en respirant : ils aident à retrouver de la mobilité.</p>${exRows(CD[x.cd])}</div>
+    </details>
+    <div>${done?`<span class="done">Faite aujourd'hui ✓</span>`:`<button class="pri" data-sdone="${x.id}">J'ai fait cette séance</button>`}</div></div>`}).join("")||`<p class="empty">Aucune séance de ce niveau ici : essayez « Tous niveaux ».</p>`;
+  $("sphist").innerHTML=W.slice(0,8).map(w=>{const x=SES.find(q=>q.id===w.sid);return `<li class="it"><span>${esc(x?x.n:"Séance")} <em>${parse(w.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</em></span><em>${fmt(w.min)} min · ${fmt(w.kcal)} kcal</em><button data-sdel="${esc(w.id)}" aria-label="Supprimer la séance">×</button></li>`}).join("")||`<p class="empty">Aucune séance enregistrée. Choisissez-en une ci-dessus et appuyez sur « J'ai fait cette séance ».</p>`;
+}
+
+const STYLES={std:"Équilibré",veg:"Végétarien",lowc:"Pauvre en glucides",med:"Méditerranéen"};
+function renderPlan(p){
+  renderPantry();
+  if(!p)return;
+  const n=needs(p),plan=ST.docs["plan-"+p.id];
+  const pgm=progOf(p);
+  $("rgsum").textContent=`${pgm?"Programme "+pgm.n+". ":""}Objectif de ${p.name} : ${fmt(n.kcal)} kcal par jour, dont ${fmt(n.prot)} g de protéines, ${fmt(n.carb)} g de glucides et ${fmt(n.fat)} g de lipides.`;
+  if(!plan){$("plan").innerHTML=`<p class="empty">Aucun régime pour l'instant : choisissez un style et appuyez sur « Générer le régime ».</p>`;return}
+  if(document.activeElement!==$("rgstyle"))$("rgstyle").value=plan.style;
+  if(document.activeElement!==$("rgmeals"))$("rgmeals").value=String(plan.nm);
+  const pd=Math.min(S.pday||0,6),day=plan.days[pd],dt=addD(plan.start,pd);
+  const tot=sum(MEALS.flatMap(m=>SEL(day,m.id)));
+  const old=plan.kcal!==n.kcal?`<div class="warn">Ces menus ont été calculés pour ${fmt(plan.kcal)} kcal ; l'objectif est maintenant de ${fmt(n.kcal)} kcal. Générez-les à nouveau pour les ajuster.</div>`:"";
+  $("plan").innerHTML=`<div class="chips" role="tablist">${plan.days.map((_,i)=>{const d=parse(addD(plan.start,i));return `<button data-pday="${i}" class="${i===pd?"on":""}" role="tab" aria-selected="${i===pd}">${d.toLocaleDateString("fr-FR",{weekday:"short"})} ${d.getDate()}</button>`}).join("")}</div>
+  <div class="row" style="margin:14px 0 4px"><h3>${esc(STYLES[plan.style]||"")} · ${parse(dt).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</h3><b>${fmt(tot.k)} kcal</b></div>
+  <p class="note" style="margin:0 0 6px">P ${fmt(tot.p)} g · G ${fmt(tot.c)} g · L ${fmt(tot.f)} g</p>
+  <p class="tipbox" style="margin:8px 0 4px">Pas envie de ce qui est proposé ? Chaque repas a jusqu'à 3 propositions : touchez celle qui vous plaît. Les calories restent les mêmes.</p>
+  ${MEALS.filter(m=>day[m.id]).map(m=>{const v=MO(day,m.id),cur=SEL(day,m.id);return `<div class="pm"><div class="mh"><span class="dot" style="background:${m.col}"></span><h3>${m.n}</h3><small>${fmt(sum(cur).k)} kcal</small><button data-copy="${m.id}">Noter</button></div>
+  ${v.o.length>1?`<div class="opts" role="tablist">${v.o.map((it,i)=>`<button data-opt="${m.id}:${i}" class="${i===(v.s||0)?"on":""}" role="tab" aria-selected="${i===(v.s||0)}"><b>${i+1}</b>${esc(it.slice(0,2).map(x=>shortN(x.name)).join(", "))}</button>`).join("")}</div>`:""}
+  <ul>${cur.map(e=>`<li class="it"><span>${esc(e.name)} <em>${units(e.name,e.grams)?esc(units(e.name,e.grams))+" · ":""}${fmt(e.grams)} g</em></span><em>${fmt(e.kcal)} kcal</em></li>`).join("")}</ul></div>`}).join("")}
+  <div class="acts"><button class="pri" data-copy="all">Noter toute la journée</button></div>${old}
+  ${plan.subs||plan.miss?`<p class="tipbox" style="margin-top:12px">${plan.subs?`${plan.subs} aliment${plan.subs>1?"s":""} absent${plan.subs>1?"s":""} de votre stock ${plan.subs>1?"ont été remplacés":"a été remplacé"} sur la semaine. `:""}${plan.miss?`${plan.miss} n'${plan.miss>1?"ont":"a"} pas pu être remplacé${plan.miss>1?"s":""} : les autres aliments du repas ont été augmentés.`:""}</p>`:""}
+  <p class="note">« Noter » ajoute ce repas au journal du ${parse(dt).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}. Grammes arrondis à 5 g : les quantités sont indiquées cuites.</p>`;
+}
+
+const kgs=v=>v.toFixed(1).replace(".",",");
+const sg=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1).replace(".",",");
+const dshort=d=>parse(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+function slope(pts){ // pts [[jour,kg]] → kg par jour
+  const n=pts.length;if(n<2)return 0;const mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n;
+  let nu=0,de=0;pts.forEach(([x,y])=>{nu+=(x-mx)*(y-my);de+=(x-mx)**2});return de?nu/de:0;
+}
+function renderTrack(p){
+  if(!p)return;
+  const n=needs(p),pg=progOf(p),today=ymd(new Date()),day=d=>Math.round((parse(d)-parse(today))/864e5);
+  const ws=all("weight").filter(w=>w.pid===p.id).sort((a,b)=>a.date<b.date?-1:1);
+  if(document.activeElement!==$("wkg")&&!$("wkg").value)$("wkg").placeholder=String(p.weight).replace(".",",");
+  $("trtitle").textContent="Évolution de "+p.name;
+  // tendance sur 3 semaines
+  const rec=ws.filter(w=>day(w.date)>=-21),span=rec.length>1?day(rec[rec.length-1].date)-day(rec[0].date):0;
+  const rate=span>=6?slope(rec.map(w=>[day(w.date),+w.kg]))*7:null;
+  const wNow=ws.length?+ws[ws.length-1].kg:+p.weight,ref=pg&&p.progW?+p.progW:(ws.length?+ws[0].kg:wNow);
+  const refD=pg&&p.progStart?p.progStart:(ws.length?ws[0].date:today);
+  const waists=ws.filter(w=>w.waist);const wd=waists.length>1?(+waists[waists.length-1].waist-+waists[0].waist):null;
+  $("kpis").innerHTML=`<div><b>${kgs(wNow)}</b><span>kg aujourd'hui</span></div><div><b>${sg(wNow-ref)}</b><span>kg depuis le ${dshort(refD)}</span></div><div><b>${rate==null?"—":sg(rate)}</b><span>kg par semaine${pg&&pg.pct?` (visé ${sg(n.wk)})`:""}</span></div>`;
+  // courbe
+  const svg=$("wchart"),W=svg.clientWidth||340,H=210,L=34,Rr=12,T0=14,B=24;
+  const tgt=pg&&pg.pct&&p.progStart?{d0:p.progStart,k0:+p.progW||wNow,d1:addD(p.progStart,pg.weeks*7),k1:(+p.progW||wNow)+n.wk*pg.weeks}:null;
+  if(!ws.length&&!tgt){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Votre première pesée s'affichera ici</text>`}
+  else{
+    const ds=ws.map(w=>day(w.date)).concat(tgt?[day(tgt.d0),day(tgt.d1)]:[]).concat([0]);
+    const ks=ws.map(w=>+w.kg).concat(tgt?[tgt.k0,tgt.k1]:[]);
+    let x0=Math.min(...ds),x1=Math.max(...ds);if(x1-x0<7)x0=x1-7;
+    const y0=Math.floor(Math.min(...ks)-1),y1=Math.ceil(Math.max(...ks)+1);
+    const X=d=>L+(d-x0)/(x1-x0)*(W-L-Rr),Y=k=>T0+(y1-k)/(y1-y0)*(H-T0-B);
+    const step=Math.max(1,Math.ceil((y1-y0)/4));let g="";
+    for(let k=y0;k<=y1;k+=step)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(k)+4}" font-size="12" fill="var(--mute)" text-anchor="end">${k}</text>`;
+    g+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--mute)">${dshort(addD(today,x0))}</text><text x="${W-Rr}" y="${H-6}" font-size="12" fill="var(--mute)" text-anchor="end">${dshort(addD(today,x1))}</text>`;
+    g+=`<line x1="${X(0)}" x2="${X(0)}" y1="${T0}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/>`;
+    if(tgt)g+=`<line x1="${X(day(tgt.d0))}" y1="${Y(tgt.k0)}" x2="${X(day(tgt.d1))}" y2="${Y(tgt.k1)}" stroke="var(--m3)" stroke-width="2.5" stroke-dasharray="7 6"/><text x="${X(day(tgt.d1))-4}" y="${Y(tgt.k1)+(tgt.k1>tgt.k0?-8:16)}" font-size="12" font-weight="600" fill="var(--m3)" text-anchor="end">objectif ${kgs(tgt.k1)} kg</text>`;
+    const ma=ws.map(w=>{const d=day(w.date),win=ws.filter(v=>day(v.date)<=d&&day(v.date)>d-7);return [X(d),Y(win.reduce((a,v)=>a+ +v.kg,0)/win.length)]});
+    g+=ws.map(w=>`<circle cx="${X(day(w.date))}" cy="${Y(+w.kg)}" r="3.5" fill="var(--tom)" opacity=".45"/>`).join("");
+    if(ma.length>1){g+=`<polyline fill="none" stroke="var(--tom)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${ma.map(q=>q.join(",")).join(" ")}"/>`;
+      g+=`<line x1="${L+6}" x2="${L+24}" y1="${H-B-10}" y2="${H-B-10}" stroke="var(--tom)" stroke-width="3.5" stroke-linecap="round"/><text x="${L+30}" y="${H-B-6}" font-size="12" font-weight="600" fill="var(--tom)">moyenne sur 7 jours</text>`}
+    svg.innerHTML=g;
+  }
+  // conseil
+  let msg;
+  if(!ws.length)msg="Enregistrez votre première pesée ci-dessous : la courbe et les conseils apparaîtront ici.";
+  else if(rate==null)msg="Il faut environ 2 semaines de pesées pour voir une vraie tendance : le poids varie naturellement de 1 à 2 kg d'un jour à l'autre (eau, sel, digestion). Regardez la ligne épaisse, pas chaque point.";
+  else if(pg&&pg.pct<0){const pct=rate/wNow*100;
+    msg=pct<-1.1?`Vous perdez ${sg(rate)} kg par semaine : c'est plus rapide que conseillé (1 % du poids au maximum). Ajoutez 100 à 150 kcal par jour pour protéger vos muscles et éviter l'effet rebond.`
+     :rate>n.wk*.4?`La perte est plus lente que prévu (${sg(rate)} kg par semaine). Vérifiez d'abord que vous notez tout : huiles, sauces, boissons, grignotages. Sinon, retirez 100 à 150 kcal par jour ou ajoutez 20 minutes de marche.`
+     :`Vous êtes dans le bon rythme (${sg(rate)} kg par semaine). Continuez comme ça !`}
+  else if(pg&&pg.pct>0)msg=rate>n.wk*2+.1?`Vous prenez ${sg(rate)} kg par semaine : plus vite que prévu, une partie est sans doute de la graisse. Retirez 100 à 150 kcal par jour.`
+     :rate<n.wk*.5?`La prise est trop lente (${sg(rate)} kg par semaine). Ajoutez environ 150 kcal par jour, par exemple une poignée d'amandes ou un verre de lait.`
+     :`Vous êtes dans le bon rythme (${sg(rate)} kg par semaine). Continuez l'entraînement !`;
+  else msg=Math.abs(rate)>.25?`Votre poids bouge de ${sg(rate)} kg par semaine. Pour rester stable, ajustez d'environ ${fmt(Math.abs(rate)*1100)} kcal par jour ${rate>0?"en moins":"en plus"}.`:"Votre poids est stable : vos apports correspondent à votre dépense.";
+  if(wd!=null)msg+=` Tour de taille : ${sg(wd)} cm depuis la première mesure.`;
+  $("wnote").textContent=msg;
+  // liste des pesées
+  $("wlist").innerHTML=ws.slice(-5).reverse().map(w=>`<li class="it"><span>${parse(w.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</span><em>${w.waist?esc(String(w.waist).replace(".",","))+" cm · ":""}</em><b>${kgs(+w.kg)} kg</b><button data-wdel="${esc(w.id)}" aria-label="Supprimer la pesée">×</button></li>`).join("");
+  // calendrier 4 semaines
+  const t=parse(today),mon=addD(today,-((t.getDay()+6)%7)-21),sp=all("workout").filter(w=>w.pid===p.id);
+  const cells=[...Array(28)].map((_,i)=>{const d=addD(mon,i),k=sum(entries(p.id,d)).k,r=k/n.kcal,fut=d>today;
+    const c=fut?"fu":!k?"":r<.9?"lo":r>1.1?"hi":"ok";const hasS=sp.some(w=>w.date===d);
+    return `<div class="${c}${hasS?" sp":""}${d===today?" td":""}" title="${d}">${parse(d).getDate()}</div>`});
+  $("cal").innerHTML=["L","M","M","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")+cells.join("");
+  let st=0,d=today;if(!entries(p.id,d).length)d=addD(d,-1);while(entries(p.id,d).length){st++;d=addD(d,-1)}
+  $("streak").textContent=st?`Série : ${st} jour${st>1?"s":""}`:"Pas de série en cours";
+  const last=[...Array(28)].map((_,i)=>addD(today,-i)),logged=last.filter(d=>entries(p.id,d).length),okd=logged.filter(d=>{const r=sum(entries(p.id,d)).k/n.kcal;return r>=.9&&r<=1.1});
+  const nsp=sp.filter(w=>day(w.date)>-28).length;
+  $("calnote").textContent=`Sur 4 semaines : ${logged.length} jour${logged.length>1?"s":""} notés, dont ${okd.length} dans l'objectif, et ${nsp} séance${nsp>1?"s":""} de sport. La régularité compte plus que la perfection : viser 5 jours sur 7 dans le vert suffit pour progresser.`;
+  // bilan 7 jours
+  const days=[...Array(7)].map((_,i)=>addD(today,i-7)),tot=days.map(d=>sum(entries(p.id,d))),lg=tot.filter(x=>x.k>0);
+  const avg=lg.length?lg.reduce((a,x)=>a+x.k,0)/lg.length:0,avgP=lg.length?lg.reduce((a,x)=>a+x.p,0)/lg.length:0,est=(avg-n.tdee)*7/7700;
+  const max=Math.max(n.kcal*1.25,...tot.map(x=>x.k));
+  const bar=(l,v,g,c,u)=>`<div><div class="row"><span>${l}</span><b>${fmt(v)} / ${fmt(g)} ${u}</b></div><div class="bar" style="position:relative;height:14px"><i style="width:${Math.min(100,v/(g*1.25)*100)}%;background:${c}"></i><b style="position:absolute;top:-3px;bottom:-3px;left:80%;width:2px;background:var(--ink)"></b></div></div>`;
+  $("bal").innerHTML=`<h2>Bilan de la semaine passée</h2>
+  ${lg.length?`<div class="macros" style="margin-top:14px">${bar("Calories par jour (moyenne)",avg,n.kcal,avg>n.kcal*1.1?"var(--tom)":avg<n.kcal*.9?"var(--sun)":"var(--leaf)","kcal")}${bar("Protéines par jour (moyenne)",avgP,n.prot,"var(--m3)","g")}</div>
+  <div class="wk" style="margin-top:16px">${days.map((d,i)=>{const v=tot[i].k;return `<div class="r"><span>${parse(d).toLocaleDateString("fr-FR",{weekday:"short"})}</span><div class="bar" style="position:relative"><i style="width:${v/max*100}%;background:${v>n.kcal*1.1?"var(--tom)":v&&v<n.kcal*.9?"var(--sun)":"var(--leaf)"}"></i><b style="position:absolute;top:-3px;bottom:-3px;left:${n.kcal/max*100}%;width:2px;background:var(--ink)"></b></div><em>${v?fmt(v):"—"}</em></div>`}).join("")}</div>
+  <p class="tipbox" style="margin-top:14px">Vous avez noté ${lg.length} jour${lg.length>1?"s":""} sur 7. Avec ${fmt(avg)} kcal en moyenne pour une dépense estimée à ${fmt(n.tdee)} kcal, votre poids devrait évoluer d'environ ${sg(est)} kg par semaine.${rate!=null&&Math.abs(rate-est)>.3?` La balance indique ${sg(rate)} kg : l'écart vient souvent d'oublis dans le journal (huile, sauces, boissons) ou d'une dépense différente de l'estimation.`:""}${lg.length<5?" Notez au moins 5 jours sur 7 pour un bilan fiable.":""}</p>`
+  :`<p class="empty" style="margin-top:8px">Rien de noté la semaine passée. Notez vos repas pendant quelques jours pour voir ici votre moyenne, vos protéines et une estimation de l'évolution de votre poids.</p>`}
+  <p class="note">Trait noir : votre objectif de ${fmt(n.kcal)} kcal et ${fmt(n.prot)} g de protéines.</p>`;
+}
+
+let editingNew=false;
+function renderProfile(p){
+  const e=editingNew||!p;
+  $("pftitle").textContent=e?"Nouvelle personne":"Profil de "+p.name;
+  $("pdel").hidden=e;$("pnew").hidden=e;
+  $("pintro").innerHTML=!p?`<p class="note">Bienvenue ! L'application fonctionne en 3 étapes :</p><ol class="steps"><li>Remplissez ce profil : on calcule ce que votre corps dépense.</li><li>Choisissez un programme : prise de masse, sèche, perte de poids…</li><li>Notez vos repas : l'application vous guide au fil de la journée.</li></ol>`:"";
+  const pg=!e&&progOf(p);
+  $("pprog").hidden=!pg;$("pgoalw").hidden=!!pg;
+  if(pg)$("pprog").textContent=`L'objectif est fixé par le programme « ${pg.n} ». Pour le changer, allez dans l'onglet Programme.`;
+  if(!document.activeElement||!$("pform").contains(document.activeElement)){
+    const d=e?{name:"",sex:"f",age:35,height:165,weight:70,act:"1.375",goal:"-275"}:p;
+    $("pname").value=d.name;$("psex").value=d.sex;$("page").value=d.age;$("pheight").value=d.height;$("pweight").value=d.weight;$("pact").value=String(d.act);$("pgoal").value=String(d.goal);
+  }
+  calcPreview();
+}
+function formP(){return {name:$("pname").value.trim(),sex:$("psex").value,age:+$("page").value,height:+$("pheight").value,weight:+$("pweight").value,act:$("pact").value,goal:$("pgoal").value}}
+function calcPreview(){
+  const f=formP();if(!(f.age&&f.height&&f.weight)){$("pcalc").innerHTML="";$("psteps").innerHTML="";return}
+  const pp=!editingNew&&cur();if(pp&&pp.prog)f.prog=pp.prog;
+  const n=needs(f),bmi=f.weight/((f.height/100)**2),pg=progOf(f);
+  const bc=bmi<18.5?"insuffisance pondérale":bmi<25?"corpulence normale":bmi<30?"surpoids":"obésité";
+  const act=$("pact").selectedOptions[0].textContent.split(" (")[0].toLowerCase();
+  $("psteps").innerHTML=`<li><span><b>Métabolisme de base : ${fmt(n.bmr)} kcal.</b> C'est l'énergie que votre corps brûle au repos complet, juste pour fonctionner (cœur, respiration, cerveau).</span></li>
+  <li><span><b>Dépense du jour : ${fmt(n.tdee)} kcal.</b> On multiplie par ${String(f.act).replace(".",",")} pour une activité ${esc(act)}. Si vous mangez ça, votre poids reste stable.</span></li>
+  <li><span><b>Objectif : ${fmt(n.kcal)} kcal.</b> ${n.kcal>n.tdee?`Soit ${fmt(n.kcal-n.tdee)} kcal de plus que votre dépense : ce surplus sert à prendre du poids`:n.kcal<n.tdee?`Soit ${fmt(n.tdee-n.kcal)} kcal de moins que votre dépense : le corps puise la différence dans ses réserves`:"Autant que votre dépense : le poids reste stable"}${pg?` (programme « ${esc(pg.n)} »)`:""}.${n.wk?` Environ ${Math.abs(n.wk).toFixed(2).replace(".",",")} kg par semaine, car 7 700 kcal ≈ 1 kg.`:""}</span></li>
+  <li><span><b>IMC : ${bmi.toFixed(1).replace(".",",")}</b>, ${bc}. Un indicateur simple : il ne distingue pas le muscle de la graisse.</span></li>`;
+  $("pcalc").innerHTML=`<div><b>${fmt(n.bmr)}</b><span>métabolisme de base</span></div><div><b>${fmt(n.tdee)}</b><span>dépense du jour</span></div><div class="hl"><b>${fmt(n.kcal)}</b><span>kcal / jour visées</span></div>`
+   +`<div style="grid-column:1/-1;background:transparent;padding:0;text-align:left;font-size:14px;color:var(--mute)">Par jour : ${fmt(n.prot)} g protéines · ${fmt(n.carb)} g glucides · ${fmt(n.fat)} g lipides${n.floored?" · objectif relevé au minimum de sécurité":""}</div>`;
+}
+
+/* ---------- Ajout d'aliment ---------- */
+function openAdd(meal){
+  S.meal=meal;S.sel=null;
+  $("dtitle").textContent="Ajouter au "+MEALS.find(m=>m.id===meal).n.toLowerCase();
+  $("q").value="";$("grams").value="";$("cname").value="";$("ckcal").value="";
+  list("");$("dlg").showModal();setTimeout(()=>$("q").focus(),50);
+}
+function list(q){
+  const nq=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const r=FOOD.filter(f=>f.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(nq)).slice(0,40);
+  $("res").innerHTML=r.length?r.map(f=>`<button type="button" data-f="${f.id}" class="${S.sel===f.id?"on":""}"><span>${esc(f.n)}</span><em>${f.k} kcal / 100 g</em></button>`).join(""):`<p class="empty" style="padding:10px">Aucun résultat : utilisez la saisie libre ci-dessous.</p>`;
+  upd();
+}
+function pickFood(id){
+  S.sel=id;const f=FOOD[id];
+  const u=f.por[2],ks=u<5?[5,10,15,20,30]:u<=40?[1,2,3,4,5,6,8,10,12]:[1,2,3,4,5,6];
+  $("portion").innerHTML=`<option value="">Choisir…</option>`+ks.map(k=>`<option value="${+(k*u).toFixed(1)}">${esc(qty(f,k))} (${fmt(k*u)} g)</option>`).join("");
+  const aim=u>=40?u:/ft|sw/.test(f.cat)?0:f.cat==="nu"?25:120;
+  const best=ks.reduce((x,k)=>Math.abs(k*u-aim)<Math.abs(x*u-aim)?k:x,ks[0]);const dv=+(best*u).toFixed(1);
+  $("portion").value=String(dv);$("grams").value=dv;
+  document.querySelectorAll("#res button").forEach(b=>b.classList.toggle("on",+b.dataset.f===id));
+  upd();
+}
+function cand(){
+  const g=+$("grams").value;
+  if($("cname").value.trim()&&$("ckcal").value!==""){const k=+$("ckcal").value;return g?{name:$("cname").value.trim().slice(0,60),grams:g,kcal:r0(k*g/100),p:0,c:0,f:0}:null}
+  if(S.sel==null||!g)return null;return item(FOOD[S.sel],g);
+}
+function upd(){const c=cand();const ft=$("ftip");const custom=$("cname").value.trim()&&$("ckcal").value!=="";
+  if(S.sel!=null&&!custom){const f=FOOD[S.sel];ft.hidden=false;ft.textContent=CAT[f.cat]+` Pour 100 g : ${f.k} kcal, ${f.p} g de protéines, ${f.c} g de glucides, ${f.f} g de lipides.`}else ft.hidden=true;$("preview").textContent=c?fmt(c.kcal)+" kcal":"—";$("addbtn").disabled=!c}
+
+/* ---------- Navigation ---------- */
+function go(v){S.view=v;if(v!=="profil")editingNew=false;render();window.scrollTo(0,0)}
+
+/* ---------- Événements ---------- */
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)});
+$("dprev").onclick=()=>{S.date=addD(S.date,-1);render()};
+$("dnext").onclick=()=>{S.date=addD(S.date,1);render()};
+$("who").onchange=e=>{
+  if(e.target.value==="__new"){editingNew=true;go("profil");return}
+  S.pid=e.target.value;try{localStorage.setItem(LK+"-pid",S.pid)}catch(x){}render();
+};
+$("meals").addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]"),d=e.target.closest("[data-del]");
+  if(a)openAdd(a.dataset.add);
+  if(d){const id=d.dataset.del,old=ST.docs[id];del(id);toast("Retiré");undo=()=>put(id,old)}
+});
+let undo=null;
+$("dclose").onclick=()=>$("dlg").close();
+$("q").oninput=e=>list(e.target.value);
+$("res").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b)pickFood(+b.dataset.f)});
+$("portion").onchange=e=>{if(e.target.value){$("grams").value=e.target.value;upd()}};
+$("grams").addEventListener("input",()=>{const o=[...$("portion").options].find(x=>x.value&&+x.value===+$("grams").value);$("portion").value=o?o.value:""});
+["grams","cname","ckcal"].forEach(i=>$(i).addEventListener("input",upd));
+$("addform").addEventListener("submit",e=>{
+  e.preventDefault();const c=cand(),p=cur();if(!c||!p)return;
+  put("e-"+uid(),{kind:"meal",pid:p.id,date:S.date,meal:S.meal,...c,at:Date.now()});
+  $("dlg").close();toast(c.name+" ajouté");
+});
+$("v-prog").addEventListener("click",e=>{
+  const p=cur();if(!p)return;
+  const c=e.target.closest("[data-prog]");
+  if(c){const x=PROG.find(q=>q.id===c.dataset.prog);put(p.id,{...ST.docs[p.id],prog:x.id,progStart:ymd(new Date()),progW:+p.weight});$("rgstyle").value=x.style;$("rgmeals").value=x.meals;toast(x.n+" : c'est parti !");window.scrollTo(0,0);return}
+  if(e.target.closest("#pgsport")){go("sport");return}
+  if(e.target.closest("#pgstop")){const o={...ST.docs[p.id]};delete o.prog;delete o.progStart;delete o.progW;put(p.id,o);toast("Programme arrêté");return}
+  if(e.target.closest("#pgmenu")){const x=progOf(p);$("rgstyle").value=x.style;$("rgmeals").value=x.meals;generate(cur());go("regime")}
+});
+$("rggen").onclick=()=>{const p=cur();if(p)generate(p)};
+$("plan").addEventListener("click",e=>{
+  const pd=e.target.closest("[data-pday]");if(pd){S.pday=+pd.dataset.pday;render();return}
+  const op=e.target.closest("[data-opt]");
+  if(op){const p=cur(),pl=ST.docs["plan-"+p.id],[m,i]=op.dataset.opt.split(":"),di=Math.min(S.pday||0,6);
+    const days=pl.days.map((d,j)=>j!==di?d:{...d,[m]:{...MO(d,m),s:+i}});put("plan-"+p.id,{...pl,days});return}
+  const c=e.target.closest("[data-copy]");if(!c)return;
+  const p=cur(),plan=ST.docs["plan-"+p.id],i=Math.min(S.pday||0,6),day=plan.days[i],dt=addD(plan.start,i);
+  const ms=c.dataset.copy==="all"?MEALS.map(m=>m.id).filter(m=>day[m]):[c.dataset.copy];let t=Date.now();
+  ms.forEach(m=>SEL(day,m).forEach(it=>put("e-"+uid(),{kind:"meal",pid:p.id,date:dt,meal:m,...it,at:t++})));
+  toast(ms.length>1?"Journée notée dans le journal":"Repas noté dans le journal");
+});
+$("wadd").onclick=()=>{
+  const p=cur(),kg=+String($("wkg").value).replace(",","."),wa=+$("wwaist").value;if(!p||!(kg>=25&&kg<=350)){toast("Entrez un poids valide");return}
+  const d=ymd(new Date()),o={kind:"weight",pid:p.id,date:d,kg,at:Date.now()};if(wa>=40&&wa<=200)o.waist=wa;
+  put("w-"+p.id+"-"+d,o);$("wwaist").value="";
+  put(p.id,{...ST.docs[p.id],weight:kg});
+  $("wkg").value="";toast("Pesée enregistrée");
+};
+$("pform").addEventListener("input",calcPreview);
+$("wlist").addEventListener("click",e=>{const b=e.target.closest("[data-wdel]");if(b){del(b.dataset.wdel);toast("Pesée supprimée")}});
+$("pq").addEventListener("input",renderPantry);
+$("pgroups").addEventListener("change",e=>{const i=e.target.closest("[data-pf]");if(i)setOff([FOOD[+i.dataset.pf].n],!i.checked)});
+$("pgroups").addEventListener("click",e=>{const a=e.target.closest("[data-pall],[data-pnone]");if(!a)return;const c=a.dataset.pall||a.dataset.pnone;setOff(FOOD.filter(f=>f.cat===c).map(f=>f.n),!!a.dataset.pnone)});
+$("spseg").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(b){S.sc=b.dataset.sc;render()}});
+$("splv").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(b){S.lv=+b.dataset.lv;render()}});
+$("v-sport").addEventListener("click",e=>{
+  const p=cur();if(!p)return;
+  const d=e.target.closest("[data-sdone]");
+  if(d){const x=SES.find(q=>q.id===d.dataset.sdone);put("s-"+uid(),{kind:"workout",pid:p.id,date:ymd(new Date()),sid:x.id,min:x.min,kcal:r0(x.met*p.weight*x.min/60),at:Date.now()});toast("Bravo, séance enregistrée !")}
+  const r=e.target.closest("[data-sdel]");if(r){del(r.dataset.sdel);toast("Séance supprimée")}
+});
+$("pform").addEventListener("submit",e=>{
+  e.preventDefault();const f=formP();if(!f.name)return;
+  if(editingNew||!cur()){const id="p-"+uid();put(id,{kind:"person",...f,at:Date.now()});S.pid=id;try{localStorage.setItem(LK+"-pid",id)}catch(x){}
+    put("w-"+id+"-"+ymd(new Date()),{kind:"weight",pid:id,date:ymd(new Date()),kg:f.weight,at:Date.now()});
+    editingNew=false;toast("Profil créé : choisissez maintenant un programme");go("prog");}
+  else{const p=cur();put(p.id,{...ST.docs[p.id],...f});toast("Profil enregistré");}
+});
+$("pnew").onclick=()=>{editingNew=true;document.activeElement.blur();render()};
+let delArm=0;
+$("pdel").onclick=()=>{
+  const p=cur();if(!p)return;
+  if(Date.now()-delArm>4000){delArm=Date.now();$("pdel").textContent="Confirmer la suppression";setTimeout(()=>$("pdel").textContent="Supprimer",4000);return}
+  Object.entries(ST.docs).filter(([id,v])=>id===p.id||v.pid===p.id).forEach(([id])=>del(id));
+  delArm=0;$("pdel").textContent="Supprimer";S.pid=null;toast("Personne supprimée");go("jour");
+};
+const ro=new ResizeObserver(()=>{if(S.view==="suivi")renderTrack(cur())});ro.observe($("wchart"));
+
+/* ---------- Démarrage ---------- */
+loadLocal();render();
+const syncEl=$("sync");
+syncEl.textContent="Enregistré sur cet appareil";
+S.loaded=true;render();
+(async()=>{
+  const db=await window.claude?.use?.("db"),user=db?await window.claude.use("user"):null;
+  if(!db||!user){render();return}
+  let id;try{id=await user.id()}catch(e){}
+  if(!id){render();return}
+  ST.db=db;ST.col="data/users/"+id;
+  syncEl.textContent="Synchronisation…";
+  const timer=setTimeout(()=>{syncEl.textContent="Connexion lente : données de cet appareil affichées"},10000);
+  let first=true;
+  db.collection(ST.col).onSnapshot(snap=>{
+    clearTimeout(timer);
+    if(snap.metadata&&snap.metadata.fromCache&&first&&!snap.docs.length)return;
+    const had=people().length;const docs={};snap.docs.forEach(d=>docs[d.id??d.ref?.id]=d.data());
+    if(first){
+      first=false;ST.mode="db";
+      // première connexion : transférer les données déjà saisies sur cet appareil
+      const local=ST.docs;
+      Object.entries(local).forEach(([k,v])=>{if(!docs[k]){docs[k]=v;db.doc(ST.col+"/"+k).set(v).catch(()=>{})}});
+      try{localStorage.removeItem(LK)}catch(e){}
+    }
+    ST.docs=docs;if(!had&&people().length&&!editingNew)S.view="jour";syncEl.textContent="Synchronisé sur tous vos appareils";render();
+  },()=>{clearTimeout(timer);syncEl.textContent="Hors ligne : données de cet appareil";});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
