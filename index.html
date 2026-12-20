@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assiette calories</title>
-<meta name="claude:search" content="Application mobile de suivi des calories par repas : petit-déjeuner, déjeuner, dîner et collation. Elle calcule les besoins caloriques de chaque personne selon son poids, sa taille, son âge et son activité, propose des programmes (prise de masse, prise de poids, sèche, perte de poids, rééquilibrage) et génère des menus sur 7 jours. Séances de sport prêtes et illustrées avec échauffement et étirements (running, poids du corps, salle), conseils sur les bienfaits du sport et les douches froides ou chaudes, 3 propositions par repas, style halal sans porc, style digestion douce pauvre en FODMAP pour le côlon irritable, de 1 à 4 repas par jour, gestion des aliments en stock pour les menus, suivi du poids avec tendance et calendrier de régularité. Explications pas à pas, couleurs pêche et corail. Compteur de calories, journal alimentaire, coach nutrition.">
+<meta name="claude:search" content="Application mobile de suivi des calories par repas : petit-déjeuner, déjeuner, dîner et collation. Elle calcule les besoins caloriques de chaque personne selon son poids, sa taille, son âge et son activité, propose des programmes (prise de masse, prise de poids, sèche, perte de poids, rééquilibrage) et génère des menus sur 7 jours. Séances de sport prêtes et illustrées avec échauffement et étirements (running, poids du corps, salle), conseils sur les bienfaits du sport et les douches froides ou chaudes, 3 recettes au choix par repas avec leur préparation (plus de 70 recettes), style halal sans porc, style digestion douce pauvre en FODMAP pour le côlon irritable, de 1 à 4 repas par jour, gestion des aliments en stock pour les menus, suivi du poids avec tendance et calendrier de régularité. Explications pas à pas, couleurs pêche et corail. Compteur de calories, journal alimentaire, coach nutrition.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7a59">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -180,6 +180,9 @@ details[open]>.psum::after{transform:rotate(-90deg)}
 .opts button{flex:none;min-height:38px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line);font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opts button.on{background:var(--tom2);border-color:var(--tom);font-weight:600}
 .opts b{font-family:Sora,sans-serif;margin-right:4px}
+.rch{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rch h4{flex:1;margin:0;font-family:Sora,sans-serif;font-size:16px;line-height:1.25}
+.rcd summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--tom)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -405,7 +408,7 @@ details[open]>.psum::after{transform:rotate(-90deg)}
         <button type="button" class="ghost" id="pdel">Supprimer</button>
       </div>
     </form>
-    <p class="note">Version de l'application : 20 décembre 2026 (v7).</p>
+    <p class="note">Version de l'application : 20 décembre 2026 (v8).</p>
     <p class="note">Le minimum est fixé à 1 200 kcal (femme) ou 1 500 kcal (homme). Ces chiffres sont des estimations : pour un régime strict, une grossesse ou un problème de santé, demandez l'avis d'un médecin ou d'un diététicien.</p>
   </div>
 </section>
@@ -445,6 +448,7 @@ details[open]>.psum::after{transform:rotate(-90deg)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="fig.js"></script>
+<script src="recettes.js"></script>
 <script>
 {
 /* ---------- Données de référence ---------- */
@@ -526,7 +530,19 @@ const F=[
 ["Yaourt sans lactose",60,4,5,3,"da",["pot","pots",125,1]],
 ["Boisson d'amande sans sucre",17,0.5,0.3,1.4,"da",["verre","verres",200,0]],
 ["Fraises",32,0.7,6,0.3,"fr",["fraise","fraises",13,0]],
-["Myrtilles",57,0.7,12,0.3,"fr",["poignée","poignées",40,0]]
+["Myrtilles",57,0.7,12,0.3,"fr",["poignée","poignées",40,0]],
+["Crevettes cuites",99,24,0.2,0.3,"pr",["poignée","poignées",50,0]],
+["Bœuf (bavette) cuit",190,28,0,8.5,"pr",["pièce","pièces",150,0]],
+["Feta",264,14,4,21,"da",["portion","portions",30,0]],
+["Mozzarella",250,18,2,19,"da",["boule","boules",125,0]],
+["Concombre",15,0.7,3,0.1,"vg",["demi-concombre","demi-concombres",150,0]],
+["Champignons",22,3,3,0.3,"vg",["champignon","champignons",20,0]],
+["Oignon",40,1.1,9,0.1,"vg",["oignon","oignons",100,1]],
+["Petits pois",81,5,14,0.4,"lg",["cuillère à soupe","cuillères à soupe",30,0]],
+["Tortilla de blé",300,8,50,7,"st",["galette","galettes",60,1]],
+["Lait de coco",197,2,3,21,"ft",["cuillère à soupe","cuillères à soupe",15,0]],
+["Sauce tomate",35,1.4,6,0.5,"vg",["cuillère à soupe","cuillères à soupe",20,0]],
+["Graines de chia",486,17,42,31,"nu",["cuillère à soupe","cuillères à soupe",12,0]]
 ];
 const FOOD=F.map(([n,k,p,c,f,cat,por],i)=>({id:i,n,k,p,c,f,cat,por}));
 const byName=Object.fromEntries(FOOD.map(x=>[x.n,x]));
@@ -539,33 +555,10 @@ const MEALS=[
 ];
 
 /* Modèles de repas pour le générateur : [aliment, part relative en kcal] */
-const T={
- std:{
-  pdj:[[["Flocons d'avoine",.45],["Lait demi-écrémé",.25],["Banane",.3]],[["Pain complet",.45],["Beurre",.15],["Confiture",.1],["Yaourt nature",.15],["Orange",.15]],[["Skyr nature",.3],["Muesli sans sucre ajouté",.45],["Fruits rouges",.25]],[["Œuf",.4],["Pain complet",.45],["Kiwi",.15]]],
-  main:[[["Blanc de poulet cuit",.35],["Riz complet cuit",.35],["Brocoli cuit",.12],["Huile d'olive",.18]],[["Saumon cuit",.45],["Pomme de terre cuite",.35],["Haricots verts cuits",.2]],[["Steak haché 5 %",.32],["Pâtes complètes cuites",.4],["Tomate",.1],["Huile d'olive",.18]],[["Filet de dinde",.32],["Semoule cuite",.38],["Ratatouille",.3]],[["Cabillaud cuit",.3],["Quinoa cuit",.4],["Épinards cuits",.1],["Huile d'olive",.2]],[["Œuf",.35],["Pain complet",.3],["Salade verte",.05],["Soupe de légumes",.3]],[["Jambon blanc",.25],["Pâtes cuites",.45],["Courgette cuite",.1],["Emmental",.2]]],
-  col:[[["Pomme",.45],["Amandes",.55]],[["Fromage blanc 3 %",.55],["Fruits rouges",.45]],[["Banane",.5],["Beurre de cacahuète",.5]],[["Yaourt nature",.5],["Compote sans sucre ajouté",.5]]]
- },
- veg:{
-  pdj:[[["Flocons d'avoine",.45],["Boisson soja",.25],["Banane",.3]],[["Pain complet",.5],["Beurre de cacahuète",.3],["Kiwi",.2]],[["Skyr nature",.3],["Muesli sans sucre ajouté",.45],["Fruits rouges",.25]]],
-  main:[[["Lentilles cuites",.45],["Riz complet cuit",.3],["Carottes",.1],["Huile d'olive",.15]],[["Tofu nature",.35],["Riz blanc cuit",.35],["Brocoli cuit",.12],["Huile d'olive",.18]],[["Pois chiches cuits",.4],["Semoule cuite",.35],["Ratatouille",.25]],[["Œuf",.4],["Patate douce cuite",.35],["Épinards cuits",.1],["Huile d'olive",.15]],[["Tempeh",.35],["Quinoa cuit",.35],["Poivron",.1],["Huile d'olive",.2]],[["Haricots rouges cuits",.4],["Riz complet cuit",.35],["Tomate",.1],["Avocat",.15]]],
-  col:[[["Pomme",.45],["Amandes",.55]],[["Fromage blanc 3 %",.55],["Fruits rouges",.45]],[["Banane",.5],["Noix",.5]]]
- },
- lowc:{
-  pdj:[[["Œuf",.6],["Avocat",.25],["Tomate",.15]],[["Skyr nature",.45],["Noix",.35],["Fruits rouges",.2]],[["Fromage blanc 3 %",.5],["Amandes",.35],["Kiwi",.15]]],
-  main:[[["Blanc de poulet cuit",.45],["Brocoli cuit",.2],["Huile d'olive",.2],["Avocat",.15]],[["Saumon cuit",.6],["Épinards cuits",.15],["Huile d'olive",.25]],[["Steak haché 15 %",.55],["Haricots verts cuits",.2],["Salade verte",.05],["Huile d'olive",.2]],[["Cabillaud cuit",.4],["Ratatouille",.35],["Huile d'olive",.25]],[["Œuf",.5],["Courgette cuite",.2],["Emmental",.3]],[["Filet de dinde",.45],["Poivron",.15],["Huile d'olive",.25],["Salade verte",.15]]],
-  col:[[["Amandes",.6],["Fromage blanc 3 %",.4]],[["Emmental",.6],["Tomate",.4]],[["Skyr nature",.5],["Noix",.5]]]
- },
- fod:{
-  pdj:[[["Flocons d'avoine",.45],["Lait sans lactose",.3],["Kiwi",.25]],[["Œuf",.45],["Pain sans gluten",.4],["Orange",.15]],[["Yaourt sans lactose",.35],["Flocons d'avoine",.35],["Myrtilles",.15],["Beurre de cacahuète",.15]],[["Pain sans gluten",.45],["Beurre",.15],["Confiture",.1],["Fraises",.1],["Lait sans lactose",.2]]],
-  main:[[["Blanc de poulet cuit",.35],["Riz blanc cuit",.35],["Carottes",.12],["Huile d'olive",.18]],[["Saumon cuit",.45],["Pomme de terre cuite",.35],["Haricots verts cuits",.2]],[["Filet de dinde",.32],["Quinoa cuit",.38],["Courgette cuite",.12],["Huile d'olive",.18]],[["Cabillaud cuit",.3],["Riz complet cuit",.4],["Épinards cuits",.1],["Huile d'olive",.2]],[["Œuf",.35],["Pomme de terre cuite",.35],["Salade verte",.05],["Tomate",.1],["Huile d'olive",.15]],[["Tofu nature",.35],["Riz blanc cuit",.35],["Poivron",.12],["Huile d'olive",.18]],[["Steak haché 5 %",.32],["Pâtes sans gluten cuites",.4],["Courgette cuite",.1],["Huile d'olive",.18]]],
-  col:[[["Orange",.45],["Amandes",.55]],[["Yaourt sans lactose",.55],["Myrtilles",.45]],[["Kiwi",.5],["Noix",.5]],[["Fraises",.4],["Chocolat noir 70 %",.6]]]
- },
- med:{
-  pdj:[[["Pain complet",.45],["Huile d'olive",.15],["Tomate",.1],["Yaourt nature",.3]],[["Yaourt nature",.3],["Flocons d'avoine",.35],["Noix",.2],["Miel",.15]],[["Pain complet",.4],["Œuf",.4],["Orange",.2]]],
-  main:[[["Saumon cuit",.4],["Quinoa cuit",.35],["Courgette cuite",.1],["Huile d'olive",.15]],[["Pois chiches cuits",.4],["Semoule cuite",.3],["Ratatouille",.3]],[["Cabillaud cuit",.3],["Pomme de terre cuite",.35],["Haricots verts cuits",.1],["Huile d'olive",.25]],[["Blanc de poulet cuit",.35],["Riz complet cuit",.35],["Poivron",.1],["Huile d'olive",.2]],[["Lentilles cuites",.45],["Pâtes complètes cuites",.3],["Tomate",.1],["Huile d'olive",.15]]],
-  col:[[["Orange",.4],["Amandes",.6]],[["Yaourt nature",.5],["Miel",.15],["Noix",.35]],[["Pomme",.5],["Noix",.5]]]
- }
-};
+// menus construits à partir de la bibliothèque de recettes (recettes.js)
+const T={std:{pdj:[],main:[],col:[]},veg:{pdj:[],main:[],col:[]},lowc:{pdj:[],main:[],col:[]},med:{pdj:[],main:[],col:[]},fod:{pdj:[],main:[],col:[]}};
+const RCBY={};
+RECETTES.forEach(r=>{RCBY[r.n]=r;r.st.split(" ").forEach(k=>T[k][r.m].push(r))});
 
 /* ---------- Programmes ---------- */
 // pct : écart par rapport à la dépense du jour ; pk : g de protéines par kg ; fat : part des lipides
@@ -730,7 +723,8 @@ const MEAT=new Set(FOOD.filter(f=>f.cat==="pr"&&!/Œuf|Tofu|Tempeh/.test(f.n)).m
 const FALL={pr:["lg","da"],lg:["pr"],da:["pr"],st:["lg"],nu:["ft"],ft:["nu"],sw:["fr"],fr:[],vg:[]};
 const PORK=new Set(["Jambon blanc","Quiche lorraine","Sandwich jambon-beurre"]);
 const offSet=()=>new Set((ST.docs.pantry&&ST.docs.pantry.off)||[]);
-function adapt(tpl,style,OFF){
+function adapt(rec,style,OFF){
+  const tpl=Array.isArray(rec)?rec:rec.i,sb=[];
   let miss=0,subs=0;const used=new Set(tpl.map(x=>x[0])),out=[];
   for(const [n,sh] of tpl){
     if(!OFF.has(n)){out.push([n,sh]);continue}
@@ -739,15 +733,10 @@ function adapt(tpl,style,OFF){
       const cs=FOOD.filter(x=>x.cat===c&&!OFF.has(x.n)&&!used.has(x.n)&&!(style==="veg"&&MEAT.has(x.n))).sort((a,b)=>Math.abs(a.k-f.k)-Math.abs(b.k-f.k));
       if(cs.length){sub=cs[0];break}
     }
-    if(sub){used.add(sub.n);out.push([sub.n,sh]);subs++}else miss++;
+    if(sub){used.add(sub.n);out.push([sub.n,sh]);subs++;sb.push([n,sub.n])}else{miss++;sb.push([n,""])}
   }
   const tot=out.reduce((a,x)=>a+x[1],0);
-  return {tpl:tot?out.map(([n,x])=>[n,x/tot]):[],miss,subs,score:miss*10+subs};
-}
-function choose(arr,start,style,OFF){
-  let best=null;
-  for(let j=0;j<arr.length;j++){const a=adapt(arr[(start+j)%arr.length],style,OFF);if(a.tpl.length&&(!best||a.score<best.score))best=a;if(a.score===0)break}
-  return best||{tpl:[],miss:1,subs:0};
+  return {tpl:tot?out.map(([n,x])=>[n,x/tot]):[],miss,subs,sb,rec:Array.isArray(rec)?null:rec.n,score:miss*10+subs};
 }
 function chooseN(arr,start,style,OFF,k){
   const c=[];for(let j=0;j<arr.length;j++){const a=adapt(arr[(start+j)%arr.length],style,OFF);if(a.tpl.length)c.push(a)}
@@ -775,11 +764,11 @@ function setOff(names,off){
   clearTimeout(setOff.h);setOff.h=setTimeout(()=>put("pantry",ST.docs.pantry),700);
 }
 
-const CAP={"Soupe de légumes":350,"Salade verte":100,"Tomate":200,"Ratatouille":250,"Fruits rouges":160,"Compote sans sucre ajouté":200,"Kiwi":225};
+const CAP={"Sauce tomate":150,"Soupe de légumes":350,"Salade verte":100,"Tomate":200,"Ratatouille":250,"Fruits rouges":160,"Compote sans sucre ajouté":200,"Kiwi":225};
 const CATCAP={pr:250,lg:300,st:300,da:400,nu:60,ft:30,sw:40};
 // régime pauvre en FODMAP : portions maximales où ces aliments restent bien tolérés (repères Monash University)
-const FODCAP={"Courgette cuite":65,"Haricots verts cuits":75,"Poivron":75,"Amandes":12,"Noix":30,"Flocons d'avoine":50,"Fraises":65,"Myrtilles":125,"Orange":130,"Kiwi":150,"Tomate":150,"Carottes":150,"Épinards cuits":150,"Chocolat noir 70 %":30,"Beurre de cacahuète":30,"Confiture":20,"Patate douce cuite":75,"Avocat":30};
-const FODHIGH=new Set(["Pain baguette","Pain complet","Muesli sans sucre ajouté","Pâtes cuites","Pâtes complètes cuites","Semoule cuite","Lentilles cuites","Pois chiches cuits","Haricots rouges cuits","Lait demi-écrémé","Yaourt nature","Skyr nature","Fromage blanc 0 %","Fromage blanc 3 %","Boisson soja","Pomme","Banane","Fruits rouges","Compote sans sucre ajouté","Brocoli cuit","Ratatouille","Soupe de légumes","Miel","Croissant","Pizza margherita","Quiche lorraine","Sandwich jambon-beurre","Burger","Frites","Soda sucré","Vin rouge","Bière"]);
+const FODCAP={"Courgette cuite":65,"Haricots verts cuits":75,"Poivron":75,"Amandes":12,"Noix":30,"Flocons d'avoine":50,"Fraises":65,"Myrtilles":125,"Lait de coco":60,"Graines de chia":24,"Orange":130,"Kiwi":150,"Tomate":150,"Carottes":150,"Épinards cuits":150,"Chocolat noir 70 %":30,"Beurre de cacahuète":30,"Confiture":20,"Patate douce cuite":75,"Avocat":30};
+const FODHIGH=new Set(["Pain baguette","Pain complet","Muesli sans sucre ajouté","Pâtes cuites","Pâtes complètes cuites","Semoule cuite","Lentilles cuites","Pois chiches cuits","Haricots rouges cuits","Lait demi-écrémé","Yaourt nature","Skyr nature","Fromage blanc 0 %","Fromage blanc 3 %","Boisson soja","Pomme","Banane","Fruits rouges","Compote sans sucre ajouté","Brocoli cuit","Ratatouille","Soupe de légumes","Miel","Croissant","Pizza margherita","Quiche lorraine","Sandwich jambon-beurre","Burger","Frites","Soda sucré","Vin rouge","Bière","Champignons","Oignon","Petits pois","Tortilla de blé","Sauce tomate"]);
 let FODON=false;
 const capOf=f=>FODON&&FODCAP[f.n]?FODCAP[f.n]:f.n==="Œuf"?220:/^Pain/.test(f.n)?200:f.cat==="vg"||f.cat==="fr"?(CAP[f.n]||250):(CATCAP[f.cat]||Infinity);
 function buildMeal(tpl,kcal){
@@ -805,7 +794,7 @@ function generate(p){
   if(style==="halal")PORK.forEach(x=>OFF.add(x));
   if(style==="fod")FODHIGH.forEach(x=>OFF.add(x));
   FODON=style==="fod";
-  const pick=(arr,i,seed,kc)=>{const r=chooseN(arr,(i+seed)%arr.length,style,OFF,3);subs+=r[0].subs;miss+=r[0].miss;return {o:r.map(a=>buildMeal(a.tpl,kc)),s:0}};
+  const pick=(arr,i,seed,kc)=>{const r=chooseN(arr,(i+seed)%arr.length,style,OFF,3);subs+=r[0].subs;miss+=r[0].miss;return {o:r.map(a=>buildMeal(a.tpl,kc)),s:0,r:r.map(a=>a.rec),sb:r.map(a=>a.sb)}};
   const s1=Math.floor(Math.random()*7),s2=Math.floor(Math.random()*7),s3=Math.floor(Math.random()*5);
   const days=[];
   for(let d=0;d<7;d++){
@@ -820,9 +809,9 @@ function generate(p){
       // moins de repas : un plat de taille raisonnable + un seul dessert simple (1 fruit ou 1 laitage)
       const DES=["Pomme","Orange","Banane","Kiwi","Yaourt nature","Skyr nature","Compote sans sucre ajouté","Fruits rouges","Yaourt sans lactose","Myrtilles"].filter(x=>!OFF.has(x));
       const big=(i,seed,kc)=>{kc=Math.min(kc,MEALMAX);
-        const a=pick(T0.main,i,seed,kc);
+        const short=T0.main.filter(r=>r.i.length<=4),a=pick(short.length>=3?short:T0.main,i,seed,kc);
         return {o:a.o.map((x,j)=>{const used=new Set(x.map(q=>q.name)),dn=DES.filter(q=>!used.has(q))[(i+j)%Math.max(1,DES.length)];
-          if(!dn)return x;const f=byName[dn],dz=item(f,Math.min(f.por[2],capOf(f))),main=buildMeal(x.map(q=>[q.name,q.kcal]),kc-dz.kcal);return main.concat([dz])}),s:0}};
+          if(!dn)return x;const f=byName[dn],dz=item(f,Math.min(f.por[2],capOf(f))),main=buildMeal(x.map(q=>[q.name,q.kcal]),kc-dz.kcal);return main.concat([dz])}),s:0,r:a.r,sb:a.sb,dz:true}};
       if(nm==2)day.dej=big(d*2,s2,split.dej);
       day.din=big(d*2+1,s2+3,split.din);
     }
@@ -855,7 +844,7 @@ function renderProg(p){
     <h3 style="margin-top:16px">À quoi vous attendre</h3><div class="ph">${PROGX[pg.id].exp.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("")}</div>
     <h3 style="margin-top:16px">Les erreurs à éviter</h3><ul class="rules">${PROGX[pg.id].err.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
     <h3 style="margin-top:16px">Le sport qui va avec</h3><p style="margin:4px 0 0">${esc(SPREC[pg.id].txt)}</p>
-    <h3 style="margin-top:16px">Et l'assiette ?</h3><p style="margin:4px 0 0">Les menus de ce programme vous proposent 3 choix pour chaque repas, tous calculés pour ${fmt(n.kcal)} kcal par jour. Mangez ce qui vous plaît parmi eux.</p>
+    <h3 style="margin-top:16px">Et l'assiette ?</h3><p style="margin:4px 0 0">Les menus de ce programme vous proposent 3 recettes au choix pour chaque repas, tous calculés pour ${fmt(n.kcal)} kcal par jour. Mangez ce qui vous plaît parmi eux.</p>
     ${n.floored?`<div class="warn">Le calcul donnait moins que le minimum de sécurité : l'objectif a été relevé à ${fmt(n.kcal)} kcal.</div>`:""}
     <div class="acts"><button class="pri" id="pgmenu">Générer les menus de ce programme</button><button class="ghost" id="pgsport">Voir les séances</button><button class="ghost" id="pgstop">Arrêter le programme</button></div>`;
   }
@@ -936,6 +925,13 @@ function renderSport(p){
 }
 
 const STYLES={std:"Équilibré",veg:"Végétarien",lowc:"Pauvre en glucides",med:"Méditerranéen",halal:"Halal (sans porc)",fod:"Digestion douce (pauvre en FODMAP)"};
+// carte recette : nom, temps, remplacements faits selon le stock, étapes, conseil
+function recOf(v){const i=Math.min(v.s||0,v.o.length-1),n=v.r&&v.r[i];return n?{rc:RCBY[n],sb:(v.sb&&v.sb[i])||[],dz:v.dz}:null}
+function recHead(v){const x=recOf(v);if(!x||!x.rc)return "";const r=x.rc;
+  const sb=x.sb.filter(q=>q[1]).map(q=>`${shortN(q[0])} → ${shortN(q[1])}`),ms=x.sb.filter(q=>!q[1]).map(q=>shortN(q[0]));
+  return `<div class="rch"><h4>${esc(r.n)}${x.dz?" + dessert":""}</h4>${r.t?`<span class="tag">${r.t} min</span>`:""}</div>${sb.length||ms.length?`<p class="mx" style="margin:2px 0 0">Adapté à votre stock : ${esc([...sb,...ms.map(q=>q+" retiré")].join(", "))}</p>`:""}`}
+function recSteps(v){const x=recOf(v);if(!x||!x.rc||!(x.rc.p||[]).length)return x&&x.rc&&x.rc.c?`<p class="mx" style="margin:4px 0 0">${esc(x.rc.c)}</p>`:"";const r=x.rc;
+  return `<details class="rcd"><summary>Préparation</summary><ol class="exl">${r.p.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ol>${r.c?`<p class="tipbox" style="margin-top:8px">${esc(r.c)}</p>`:""}</details>`}
 function renderPlan(p){
   renderPantry();
   if(!p)return;
@@ -956,10 +952,11 @@ function renderPlan(p){
   <details><summary>Conseils contre les gaz et les ballonnements</summary><ul><li>Manger lentement, bien mâcher, à heures régulières.</li><li>Éviter les boissons gazeuses, les chewing-gums et les bonbons « sans sucre » (sorbitol, mannitol, xylitol).</li><li>Limiter les repas très gras, l'alcool et le café, qui irritent l'intestin.</li><li>Boire environ 1,5 litre d'eau par jour. Les fibres douces (flocons d'avoine, psyllium) aident souvent ; les fibres dures (son de blé) aggravent parfois.</li><li>Marcher après le repas aide à évacuer les gaz. Gérer le stress compte aussi : l'intestin et le cerveau sont très liés.</li></ul></details>
   <details><summary>Quand consulter</summary><p>L'idéal est de suivre ce régime avec un médecin ou un diététicien. Consultez rapidement en cas de sang dans les selles, de perte de poids inexpliquée, de fièvre, de symptômes qui vous réveillent la nuit, d'anémie, ou si les troubles ont commencé après 50 ans : ce ne sont pas des signes du côlon irritable.</p></details></div>`:""}
   ${plan.style==="halal"||plan.halal?`<p class="tipbox" style="margin:8px 0 4px">Menus sans porc. Pour la viande (poulet, dinde, bœuf), choisissez des produits certifiés halal ; le poisson, les œufs, les laitages et les produits végétaux conviennent tels quels.</p>`:""}
-  <p class="tipbox" style="margin:8px 0 4px">Pas envie de ce qui est proposé ? Chaque repas a jusqu'à 3 propositions : touchez celle qui vous plaît. Les calories restent les mêmes.</p>
+  <p class="tipbox" style="margin:8px 0 4px">Pas envie de ce qui est proposé ? Chaque repas a jusqu'à 3 recettes au choix : touchez celle qui vous plaît, puis « Préparation » pour les étapes. Les calories restent les mêmes.</p>
   ${MEALS.filter(m=>day[m.id]).map(m=>{const v=MO(day,m.id),cur=SEL(day,m.id);return `<div class="pm"><div class="mh"><span class="dot" style="background:${m.col}"></span><h3>${m.n}</h3><small>${fmt(sum(cur).k)} kcal</small><button data-copy="${m.id}">Noter</button></div>
-  ${v.o.length>1?`<div class="opts" role="tablist">${v.o.map((it,i)=>`<button data-opt="${m.id}:${i}" class="${i===(v.s||0)?"on":""}" role="tab" aria-selected="${i===(v.s||0)}"><b>${i+1}</b>${esc(it.slice(0,2).map(x=>shortN(x.name)).join(", "))}</button>`).join("")}</div>`:""}
-  <ul>${cur.map(e=>`<li class="it"><span>${esc(e.name)} <em>${units(e.name,e.grams)?esc(units(e.name,e.grams))+" · ":""}${fmt(e.grams)} g</em></span><em>${fmt(e.kcal)} kcal</em></li>`).join("")}</ul></div>`}).join("")}
+  ${v.o.length>1?`<div class="opts" role="tablist">${v.o.map((it,i)=>`<button data-opt="${m.id}:${i}" class="${i===(v.s||0)?"on":""}" role="tab" aria-selected="${i===(v.s||0)}"><b>${i+1}</b>${esc(v.r&&v.r[i]?v.r[i]:it.slice(0,2).map(x=>shortN(x.name)).join(", "))}</button>`).join("")}</div>`:""}
+  ${recHead(v)}
+  <ul>${cur.map(e=>`<li class="it"><span>${esc(e.name)} <em>${units(e.name,e.grams)?esc(units(e.name,e.grams))+" · ":""}${fmt(e.grams)} g</em></span><em>${fmt(e.kcal)} kcal</em></li>`).join("")}</ul>${recSteps(v)}</div>`}).join("")}
   <div class="acts"><button class="pri" data-copy="all">Noter toute la journée</button></div>${old}
   ${plan.subs||plan.miss?`<p class="tipbox" style="margin-top:12px">${plan.subs?`${plan.subs} aliment${plan.subs>1?"s":""} absent${plan.subs>1?"s":""} de votre stock ${plan.subs>1?"ont été remplacés":"a été remplacé"} sur la semaine. `:""}${plan.miss?`${plan.miss} n'${plan.miss>1?"ont":"a"} pas pu être remplacé${plan.miss>1?"s":""} : les autres aliments du repas ont été augmentés.`:""}</p>`:""}
   <p class="note">« Noter » ajoute ce repas au journal du ${parse(dt).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}. Grammes arrondis à 5 g : les quantités sont indiquées cuites.</p>`;

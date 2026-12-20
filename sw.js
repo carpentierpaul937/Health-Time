@@ -1,7 +1,7 @@
 /* Service worker : l'application fonctionne hors connexion.
    Pensez à changer VERSION à chaque mise à jour des fichiers. */
-const VERSION = "ht-v7";
-const SHELL = ["./", "index.html", "fig.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const VERSION = "ht-v8";
+const SHELL = ["./", "index.html", "fig.js", "recettes.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
